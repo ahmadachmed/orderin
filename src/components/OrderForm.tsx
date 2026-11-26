@@ -9,7 +9,6 @@ import { formatRupiah } from "@/lib/format";
 import MenuList from "@/components/MenuList";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 
 interface OrderFormProps {
   tenantSlug: string;
@@ -19,9 +18,7 @@ interface OrderFormProps {
 }
 
 /**
- * OrderForm — customer order flow (PLAN §3.2 / issue #4).
- * Pick quantities, enter name + phone, submit -> POST /api/order (T2),
- * then redirect to the order status page.
+ * OrderForm — Monochrome Midnight Navy customer order flow (ui-prototype-v2).
  */
 export default function OrderForm({ tenantSlug, items, isOpen, closedMessage }: OrderFormProps) {
   const router = useRouter();
@@ -30,17 +27,10 @@ export default function OrderForm({ tenantSlug, items, isOpen, closedMessage }: 
   const [customerPhone, setCustomerPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<{ message: string; upgradeUrl?: string } | null>(null);
-  // T14-followup: category tabs — selected category filters the menu
-  // client-side; null = "Semua" (all items).
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  // T17-6: customer session probe — auto-attach customerId when logged in.
   const [customerId, setCustomerId] = useState<string | null>(null);
   const [sessionChecked, setSessionChecked] = useState(false);
 
-  // On mount, check for a customer session cookie via a lightweight API call.
-  // Issue #231: when logged in, pre-fill name + phone from the customer's
-  // account so they don't have to retype. Fields stay editable — the customer
-  // can still correct them before submitting.
   useEffect(() => {
     fetch("/api/customer/me")
       .then((r) => r.json())
@@ -59,14 +49,13 @@ export default function OrderForm({ tenantSlug, items, isOpen, closedMessage }: 
     .map((it) => ({ menuItemId: it.id, quantity: quantities[it.id] ?? 0 }))
     .filter((l) => l.quantity > 0);
 
+  const itemCount = cartLines.reduce((acc, l) => acc + l.quantity, 0);
+
   const total = cartLines.reduce(
     (acc, l) => acc + (items.find((i) => i.id === l.menuItemId)?.price ?? 0) * l.quantity,
     0
   );
 
-  // T14-followup: derive tab list from the menu itself — unique categories
-  // in first-appearance order, so tabs stay in sync with the data (items
-  // without a category show under "Semua" only).
   const categories = Array.from(
     new Set(items.map((it) => it.category).filter((c): c is string => Boolean(c)))
   );
@@ -76,8 +65,6 @@ export default function OrderForm({ tenantSlug, items, isOpen, closedMessage }: 
       : items.filter((it) => it.category === selectedCategory);
 
   const handleQuantityChange = (menuItemId: string, quantity: number) => {
-    // T27 (issue #188): while the shop is closed, ignore quantity changes so
-    // no cart can be built — the closed message replaces the submit path.
     if (!isOpen) return;
     setQuantities((prev) => {
       const next = { ...prev };
@@ -100,13 +87,6 @@ export default function OrderForm({ tenantSlug, items, isOpen, closedMessage }: 
     }
     setSubmitting(true);
     setError(null);
-    // #217: once a successful order returns an id, the ONLY acceptable
-    // outcome is landing on the status page. `redirecting` keeps the button
-    // in "Memproses..." until the navigation actually happens (or fails) —
-    // the old code reset it right after firing router.push, so on a slow
-    // serverless cold start the customer saw the button flip back and stayed
-    // on the menu page with no feedback (order WAS created — 201 — but the
-    // redirect appeared to never happen).
     let redirecting = false;
     try {
       const res = await fetch("/api/order", {
@@ -117,7 +97,7 @@ export default function OrderForm({ tenantSlug, items, isOpen, closedMessage }: 
           customerName: customerName.trim(),
           customerPhone: customerPhone.trim(),
           items: cartLines,
-          customerId: customerId ?? undefined, // T17-6: auto-attach when logged in
+          customerId: customerId ?? undefined,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -134,9 +114,6 @@ export default function OrderForm({ tenantSlug, items, isOpen, closedMessage }: 
         return;
       }
       const orderUrl = `/${tenantSlug}/order/${orderId}`;
-      // CUST-02 (T16-7): persist the active order BEFORE navigating so the
-      // menu page's "Lanjutkan pesanan" banner and the status page always
-      // see it, even if the navigation below is slow or fails.
       if (typeof window !== "undefined") {
         try {
           const active = JSON.parse(localStorage.getItem("headwaybrew_orders") ?? "{}");
@@ -152,11 +129,6 @@ export default function OrderForm({ tenantSlug, items, isOpen, closedMessage }: 
           /* localStorage disabled — no-op */
         }
       }
-      // #217: router.push performs a client-side (RSC) navigation that can
-      // take seconds on a cold serverless function — or reject entirely.
-      // Await it so the button stays "Memproses..." until the status page
-      // lands, and hard-navigate (window.location) on failure so the
-      // customer ALWAYS reaches /[tenantSlug]/order/[orderId].
       redirecting = true;
       try {
         await router.push(orderUrl);
@@ -172,15 +144,13 @@ export default function OrderForm({ tenantSlug, items, isOpen, closedMessage }: 
 
   return (
     <form onSubmit={handleSubmit} className="pb-36">
-      {/* Category tabs (PLAN §3.2 / T14-followup): sticky pill bar under the
-          top bar, active tab uses primary. Derived from the menu data, so
-          shops without categories just render "Semua" alone. */}
+      {/* Underline category tabs (ui-prototype-v2) */}
       {categories.length > 0 ? (
         <nav
           aria-label="Kategori menu"
-          className="sticky top-14 z-30 -mx-4 bg-background px-4 pb-2 pt-3"
+          className="sticky top-[104px] z-30 -mx-4 border-b border-border bg-background px-4 pt-2"
         >
-          <ul className="flex gap-2 overflow-x-auto pb-1">
+          <ul className="flex gap-5 overflow-x-auto">
             <li>
               <button
                 type="button"
@@ -188,8 +158,8 @@ export default function OrderForm({ tenantSlug, items, isOpen, closedMessage }: 
                 aria-pressed={selectedCategory === null}
                 className={
                   selectedCategory === null
-                    ? "whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
-                    : "whitespace-nowrap rounded-lg bg-muted px-4 py-2 text-sm font-medium text-muted-foreground"
+                    ? "whitespace-nowrap border-b-2 border-primary px-0.5 pb-2.5 text-[13px] font-semibold text-foreground"
+                    : "whitespace-nowrap border-b-2 border-transparent px-0.5 pb-2.5 text-[13px] font-semibold text-muted-foreground hover:text-foreground"
                 }
               >
                 Semua
@@ -203,8 +173,8 @@ export default function OrderForm({ tenantSlug, items, isOpen, closedMessage }: 
                   aria-pressed={selectedCategory === cat}
                   className={
                     selectedCategory === cat
-                      ? "whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
-                      : "whitespace-nowrap rounded-lg bg-muted px-4 py-2 text-sm font-medium text-muted-foreground"
+                      ? "whitespace-nowrap border-b-2 border-primary px-0.5 pb-2.5 text-[13px] font-semibold text-foreground"
+                      : "whitespace-nowrap border-b-2 border-transparent px-0.5 pb-2.5 text-[13px] font-semibold text-muted-foreground hover:text-foreground"
                   }
                 >
                   {cat}
@@ -223,13 +193,13 @@ export default function OrderForm({ tenantSlug, items, isOpen, closedMessage }: 
       />
 
       {!isOpen ? (
-        <div className="mt-4 rounded-xl bg-muted px-4 py-3 text-sm text-muted-foreground">
+        <div className="mt-4 rounded-[4px] border border-border bg-muted px-4 py-3 text-sm text-muted-foreground">
           {closedMessage ?? "Kedai tutup saat ini — pesanan belum bisa diterima."}
         </div>
       ) : (
         <>
-          <Card className="mt-6 border-border bg-card p-4">
-            <h2 className="mb-3 text-sm font-semibold text-foreground">Data kamu</h2>
+          <div className="mt-6 rounded-[6px] border border-border bg-muted p-4">
+            <h2 className="mb-3 font-serif text-base font-bold text-foreground">Data kamu</h2>
             <div className="space-y-3">
               <div className="relative">
                 <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -238,7 +208,7 @@ export default function OrderForm({ tenantSlug, items, isOpen, closedMessage }: 
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Nama"
-                  className="h-11 rounded-xl bg-background pl-9"
+                  className="h-10 rounded-[4px] border-primary bg-background pl-9"
                   autoComplete="name"
                 />
               </div>
@@ -249,7 +219,7 @@ export default function OrderForm({ tenantSlug, items, isOpen, closedMessage }: 
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="Nomor HP (mis. 0812xxxx)"
-                  className="h-11 rounded-xl bg-background pl-9"
+                  className="h-10 rounded-[4px] border-primary bg-background pl-9"
                   autoComplete="tel"
                 />
               </div>
@@ -258,16 +228,16 @@ export default function OrderForm({ tenantSlug, items, isOpen, closedMessage }: 
               <p className="mt-3 text-xs text-muted-foreground">
                 <Link
                   href={`/${tenantSlug}/account/orders`}
-                  className="font-medium text-muted-foreground underline underline-offset-2"
+                  className="font-medium text-foreground underline underline-offset-2"
                 >
                   Simpan pesanan ke akun?
                 </Link>
               </p>
             ) : null}
-          </Card>
+          </div>
 
           {error ? (
-            <div className="mt-3 rounded-xl bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
+            <div className="mt-3 rounded-[4px] border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
               {error.message}
               {error.upgradeUrl ? (
                 <Link
@@ -280,23 +250,21 @@ export default function OrderForm({ tenantSlug, items, isOpen, closedMessage }: 
             </div>
           ) : null}
 
-          {/* Sticky bottom summary bar — matches Stitch menu.html bottom cart bar */}
-          <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 backdrop-blur-lg">
+          {/* Sticky bottom cart bar (ui-prototype-v2) */}
+          <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 backdrop-blur">
             <div className="mx-auto max-w-md px-4 py-3">
-              <div className="flex items-center justify-between">
-                <div className="flex flex-col">
-                  <span className="text-[11px] uppercase tracking-widest text-muted-foreground">
-                    Total Pesanan
-                  </span>
-                  <span className="text-lg font-bold tabular-nums text-primary">
-                    {formatRupiah(total)}
-                  </span>
-                </div>
+              <div className="mb-2 flex items-center justify-between text-xs">
+                <span className="font-semibold text-muted-foreground">
+                  {itemCount > 0 ? `${itemCount} item dipilih` : "Belum ada item"}
+                </span>
+                <span className="font-mono text-sm font-bold tabular-nums text-foreground">
+                  {formatRupiah(total)}
+                </span>
               </div>
               <Button
                 type="submit"
                 disabled={submitting || cartLines.length === 0}
-                className="mt-3 h-auto w-full rounded-xl py-3.5 font-bold shadow-lg shadow-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
+                className="h-auto w-full rounded-[6px] bg-primary py-3 font-semibold text-primary-foreground shadow-md disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting ? "Memproses..." : "Buat Pesanan"}
               </Button>

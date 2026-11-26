@@ -45,7 +45,7 @@ export default function AdminSprintsPage() {
         </div>
         {error && (
           <div className="mx-auto max-w-7xl px-4 pb-2">
-            <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-400">
+            <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-destructive">
               {error}
             </p>
           </div>

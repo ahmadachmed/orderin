@@ -11,7 +11,7 @@ import type { SprintStatus, SprintSummary } from "@/types/admin";
 import { formatPrice } from "@/types/admin";
 
 const BADGE: Record<SprintStatus, string> = {
-  OPEN: "bg-emerald-500/15 text-emerald-400 border-emerald-500/50",
+  OPEN: "bg-emerald-500/15 text-success border-emerald-500/50",
   CLOSED: "bg-secondary text-muted-foreground border-border",
 };
 
@@ -69,7 +69,7 @@ export default function SprintList() {
   return (
     <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
       {error && (
-        <p className="mb-3 rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-400">
+        <p className="mb-3 rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-destructive">
           {error} — retrying…
         </p>
       )}

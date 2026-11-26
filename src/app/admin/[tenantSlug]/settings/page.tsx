@@ -271,10 +271,10 @@ export default function AdminSettingsPage() {
         ) : (
           <form onSubmit={save} className="space-y-4">
             {error && (
-              <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-400">{error}</p>
+              <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-destructive">{error}</p>
             )}
             {saved && (
-              <p className="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm text-emerald-400">
+              <p className="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm text-success">
                 ✓ Tersimpan — pembeli akan melihat detail pembayaran ini di halaman status pesanan.
               </p>
             )}

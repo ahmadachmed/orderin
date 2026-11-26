@@ -203,7 +203,7 @@ export default function SprintDetail({ sprintId }: { sprintId: string }) {
   if (!data) {
     return (
       <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
-        <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-400">
+        <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-destructive">
           {error ?? "Sprint tidak ditemukan"}
         </p>
         <a
@@ -227,12 +227,12 @@ export default function SprintDetail({ sprintId }: { sprintId: string }) {
   return (
     <div className="space-y-4">
       {error && (
-        <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-400">
+        <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-destructive">
           {error} — retrying…
         </p>
       )}
       {notice && (
-        <p className="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm text-emerald-400">
+        <p className="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm text-success">
           ✓ {notice}
         </p>
       )}
@@ -255,7 +255,7 @@ export default function SprintDetail({ sprintId }: { sprintId: string }) {
           <span
             className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${
               isOpen
-                ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/50"
+                ? "bg-emerald-500/15 text-success border-emerald-500/50"
                 : "bg-secondary text-muted-foreground border-border"
             }`}
           >

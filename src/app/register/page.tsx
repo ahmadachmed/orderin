@@ -156,15 +156,15 @@ export default function RegisterPage() {
           {slug.length > 0 && (
             <span className="mt-1 inline-block text-xs">
               {!slugValid ? (
-                <span className="text-rose-400">
+                <span className="text-destructive">
                   Format: huruf kecil, angka, dan dash (contoh: kopi-senja)
                 </span>
               ) : checkingSlug ? (
                 <span className="text-muted-foreground">Mengecek…</span>
               ) : slugAvailable === true ? (
-                <span className="text-emerald-400">✓ Slug tersedia</span>
+                <span className="text-success">✓ Slug tersedia</span>
               ) : slugAvailable === false ? (
-                <span className="text-rose-400">✗ Slug sudah dipakai</span>
+                <span className="text-destructive">✗ Slug sudah dipakai</span>
               ) : null}
             </span>
           )}
@@ -223,7 +223,7 @@ export default function RegisterPage() {
         </label>
 
         {error && (
-          <p className="mt-3 rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-400">
+          <p className="mt-3 rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-destructive">
             {error}
           </p>
         )}

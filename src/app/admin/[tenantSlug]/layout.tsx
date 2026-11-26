@@ -29,8 +29,8 @@ export default function AdminLayout({
     <div className="min-h-screen bg-muted">
       <Sidebar tenantSlug={tenantSlug} />
       <main className="ml-64 min-h-screen">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-card/95 px-6 py-3">
-          <h1 className="text-lg font-semibold text-foreground">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-background/95 px-6 py-3 backdrop-blur">
+          <h1 className="font-serif text-xl font-bold text-foreground">
             {shopName || "HeadwayBrew"}
           </h1>
           <OpenToggle onLoaded={(settings) => setShopName(settings.name)} />

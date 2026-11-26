@@ -48,8 +48,8 @@ export default function StatusColumn({
           // malformed payload — ignore
         }
       }}
-      className={`flex min-h-[60vh] w-64 shrink-0 flex-col rounded-xl border bg-muted p-2 transition ${
-        isDropTarget ? "border-sky-500/50 ring-2 ring-sky-500/40" : "border-border"
+      className={`flex min-h-[60vh] w-64 shrink-0 flex-col rounded-[6px] border bg-card p-2.5 transition ${
+        isDropTarget ? "border-primary ring-2 ring-primary/30" : "border-border"
       }`}
     >
       <div className="mb-2 flex items-center justify-between px-1">

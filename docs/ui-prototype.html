@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orderin — Pop Editorial + Interactive Product Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #FAF2ED;       /* warm blush-cream (Ref 2) */
+      --white: #FFFFFF;
+      --ink: #111111;          /* bold comic ink */
+      --pop: #FF5500;          /* electric pop tangerine */
+      --pop-dark: #E04800;
+      --lime: #C8F542;         /* pop accent from Ref 1 */
+      --muted: #6B5D54;
+      --border: #E8DCD4;
+      --shadow-pop: 0 14px 32px rgba(17, 17, 17, 0.10);
+      --shadow-phone: 0 28px 60px rgba(17, 17, 17, 0.22);
+      --font-display: 'Barlow Condensed', 'Impact', sans-serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* ========================
+       TOP BAR (Ref 2 pill nav + Ref 1 CTA)
+       ======================== */
+    .topbar {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+      z-index: 20;
+    }
+    .nav-pills-left {
+      display: flex;
+      gap: 8px;
+    }
+    .nav-chip {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: border-color 0.15s;
+    }
+    .nav-chip:hover { border-color: var(--ink); }
+
+    .brand-center {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--pop);
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .hours-meta {
+      display: none;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: right;
+      line-height: 1.3;
+    }
+    @media (min-width: 760px) { .hours-meta { display: block; } }
+
+    .cta-dark-pill {
+      background: var(--ink);
+      color: var(--white);
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 8px 8px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .cta-dark-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--pop);
+      color: var(--white);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    /* ========================
+       FLOWING POP RIBBON BACKGROUND
+       ======================== */
+    .page-stage {
+      position: relative;
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+    .ribbon-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    /* ========================
+       HERO: POP TYPOGRAPHY + STICKER TAGS + DUO VECTOR
+       ======================== */
+    .hero {
+      position: relative;
+      z-index: 2;
+      padding: 18px 24px 0;
+    }
+    .hero-headline-wrap {
+      position: relative;
+      max-width: 860px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .hero-display {
+      font-family: var(--font-display);
+      font-size: clamp(54px, 9.2vw, 108px);
+      font-weight: 800;
+      line-height: 0.88;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: var(--pop);
+    }
+    .sticker {
+      display: inline-block;
+      background: var(--ink);
+      color: var(--white);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 13px;
+      border-radius: 999px;
+      vertical-align: middle;
+      letter-spacing: 0;
+      text-transform: none;
+      box-shadow: 0 4px 12px rgba(17,17,17,0.18);
+    }
+    .sticker-left { transform: rotate(-5deg) translateY(-6px); }
+    .sticker-right { transform: rotate(4deg) translateY(-8px); }
+
+    /* Hero Stage: Vector + Centerpiece Interactive Phone + Floating Cards */
+    .hero-mix {
+      position: relative;
+      max-width: 980px;
+      margin: 18px auto 0;
+      min-height: 460px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .vector-duo-wrap {
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 310px;
+      z-index: 3;
+      display: none;
+    }
+    @media (min-width: 920px) { .vector-duo-wrap { display: block; } }
+
+    .hero-blurb {
+      position: absolute;
+      right: 12px;
+      top: 24px;
+      width: 240px;
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--pop);
+      font-weight: 600;
+      z-index: 3;
+      display: none;
+    }
+    @media (min-width: 920px) { .hero-blurb { display: block; } }
+
+    /* Floating TravelPerk-style Live Cards in Pop Style */
+    .pop-float-card {
+      position: absolute;
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 5px 5px 0 var(--ink);
+      text-align: left;
+      z-index: 6;
+      display: none;
+    }
+    @media (min-width: 920px) { .pop-float-card { display: block; } }
+
+    .pfc-queue {
+      left: 24px;
+      bottom: 42px;
+      width: 240px;
+    }
+    .pfc-ticket {
+      right: 18px;
+      bottom: 56px;
+      width: 244px;
+    }
+    .pop-tag {
+      display: inline-block;
+      background: var(--lime);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    /* ========================
+       CENTERPIECE PHONE (Ref 1)
+       ======================== */
+    .phone-wrap {
+      position: relative;
+      z-index: 10;
+      width: 316px;
+      background: var(--ink);
+      border-radius: 42px 42px 0 0;
+      padding: 12px 12px 0;
+      box-shadow: var(--shadow-phone);
+    }
+    .phone-screen {
+      background: var(--white);
+      border-radius: 32px 32px 0 0;
+      overflow: hidden;
+      min-height: 430px;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+    }
+    .phone-notch-bar {
+      padding: 10px 18px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .dynamic-island {
+      width: 74px;
+      height: 18px;
+      background: var(--ink);
+      border-radius: 999px;
+    }
+    .phone-app-head {
+      padding: 6px 16px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .phone-logo {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--pop);
+      letter-spacing: 0.02em;
+    }
+    .phone-body {
+      padding: 0 16px 16px;
+      flex: 1;
+    }
+    .phone-greet {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 2px;
+    }
+    .phone-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .phone-search {
+      width: 100%;
+      background: var(--canvas);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      font-weight: 600;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .mini-card {
+      border: 1.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      background: var(--white);
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      transition: transform 0.1s;
+    }
+    .mini-card:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+    .mini-card-title { font-size: 13px; font-weight: 800; }
+    .mini-card-sub { font-size: 11px; color: var(--muted); }
+    .mini-pill {
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--lime);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .p-menu-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1.5px dashed var(--border);
+      gap: 8px;
+    }
+    .p-menu-name { font-size: 12.5px; font-weight: 700; }
+    .p-menu-price { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .p-qty-btn {
+      background: var(--pop);
+      color: var(--white);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .p-qty-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .p-qty-ctrl button {
+      background: 0;
+      border: 0;
+      color: var(--lime);
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-pop-full {
+      width: 100%;
+      margin-top: 14px;
+      background: var(--pop);
+      color: #fff;
+      border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      font-family: inherit;
+    }
+
+    .phone-tabbar {
+      border-top: 1.5px solid var(--ink);
+      padding: 8px 18px 10px;
+      display: flex;
+      justify-content: space-around;
+      background: var(--canvas);
+    }
+    .phone-tabbar button {
+      background: 0;
+      border: 0;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .phone-tabbar button.active { color: var(--pop); font-weight: 800; }
+
+    /* ========================
+       LOWER SECTION: TAKEAWAY VECTOR + DIRECTORY (Ref 2 story band)
+       ======================== */
+    .story-band {
+      position: relative;
+      z-index: 2;
+      background: var(--white);
+      border-top: 2px solid var(--ink);
+      padding: 48px 24px 72px;
+    }
+    .story-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+    @media (min-width: 820px) {
+      .story-inner { grid-template-columns: 320px 1fr; }
+    }
+    .story-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--pop);
+      margin-bottom: 6px;
+    }
+    .story-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      color: var(--pop);
+    }
+    .dir-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .dir-card {
+      background: var(--canvas);
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .dir-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .dir-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .dir-name { font-size: 15px; font-weight: 800; }
+    .dir-addr { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .dir-wait { font-size: 12px; font-weight: 800; color: var(--pop); }
+  </style>
+</head>
+<body>
+
+  <div class="page-stage">
+    <!-- Flowing Pop Orange Ribbon (Ref 2 signature motif) -->
+    <svg class="ribbon-bg" viewBox="0 0 1200 760" preserveAspectRatio="none" fill="none">
+      <path d="M980 28 C1130 60, 1140 220, 1020 265 C900 310, 870 155, 1010 135 C1150 115, 1190 280, 1040 340" stroke="#FF5500" stroke-width="26" stroke-linecap="round"/>
+      <path d="M560 310 C710 385, 760 510, 620 600 C490 680, 260 640, 190 760" stroke="#FF5500" stroke-width="44" stroke-linecap="round"/>
+    </svg>
+
+    <!-- TOP NAV -->
+    <header class="topbar">
+      <div class="nav-pills-left">
+        <a href="#directory" class="nav-chip">Kedai</a>
+        <a href="#" class="nav-chip" onclick="setPhoneMode('menu'); return false;">Menu</a>
+      </div>
+
+      <a href="#" class="brand-center" onclick="setPhoneMode('shops'); return false;">ORDERIN</a>
+
+      <div class="topbar-right">
+        <div class="hours-meta num">Makassar<br />07:00 – 22:00 WITA</div>
+        <button class="cta-dark-pill" onclick="setPhoneMode('menu')">
+          Pesan Kopi
+          <span class="cta-dark-dot">›</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div class="hero-headline-wrap">
+        <h1 class="hero-display">
+          LEWATI ANTREAN,
+          <span class="sticker sticker-right">tanpa tunggu</span><br />
+          <span class="sticker sticker-left">makassar</span>
+          PESAN KOPI CEPAT.
+        </h1>
+      </div>
+
+      <div class="hero-mix">
+        <!-- Custom Vector 1: Cool Iced Coffee + Barista Duo -->
+        <div class="vector-duo-wrap">
+          <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M52 72 L24 58 L38 86 L16 102 L48 104 Z" fill="#FF5500"/>
+            <path d="M294 42 C308 32, 326 42, 318 58 C332 62, 328 80, 310 76 C300 74, 294 64, 294 42 Z" fill="#FF5500"/>
+            <path d="M126 172 C136 196, 152 174, 158 196 C168 176, 178 196, 186 172" stroke="#FF5500" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+            <g transform="translate(56, 36)">
+              <path d="M56 26 L68 0 L86 4" stroke="#111111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M22 52 C22 24, 98 24, 98 52 Z" fill="#FFFFFF" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>
+              <rect x="16" y="48" width="88" height="12" rx="6" fill="#FF5500" stroke="#111111" stroke-width="4"/>
+              <path d="M24 60 L34 148 C35 154, 40 158, 46 158 L74 158 C80 158, 85 154, 86 148 L96 60 Z" fill="#FFFFFF" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M62 60 L96 60 L86 148 C85 154, 80 158, 74 158 L62 158 Z" fill="#FF5500"/>
+              <path d="M24 60 L34 148 C35 154, 40 158, 46 158 L74 158 C80 158, 85 154, 86 148 L96 60 Z" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M24 84 L55 84 L51 106 C49 112, 32 112, 29 104 Z" fill="#111111"/>
+              <path d="M65 84 L96 84 L91 104 C88 112, 71 112, 69 106 Z" fill="#111111"/>
+              <path d="M54 89 L66 89" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+              <path d="M50 124 C56 130, 66 130, 72 123" stroke="#111111" stroke-width="4" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(178, 22)">
+              <path d="M36 52 C22 24, 62 6, 86 18 C110 8, 134 30, 122 58 C136 74, 132 106, 114 116 C120 136, 98 158, 76 148 C58 164, 30 156, 26 136 C8 134, 4 106, 18 92 C6 76, 16 54, 36 52 Z" fill="#111111"/>
+              <path d="M58 24 C74 14, 96 18, 102 34 C86 30, 72 32, 58 24 Z" fill="#FF5500"/>
+              <path d="M64 48 C92 48, 106 66, 106 86 L116 98 L104 104 C104 122, 92 134, 72 134 L54 134 L54 78 Z" fill="#FFFFFF" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>
+              <circle cx="88" cy="84" r="4" fill="#111111"/>
+              <path d="M84 74 C90 71, 96 72, 100 76" stroke="#111111" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M86 112 C92 115, 99 114, 103 109" stroke="#111111" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M48 118 C64 114, 74 128, 68 148 C50 148, 42 136, 48 118 Z" fill="#FF5500" stroke="#111111" stroke-width="3.5"/>
+              <path d="M36 164 C52 146, 94 146, 114 166" stroke="#111111" stroke-width="4" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Right Pop Editorial Blurb -->
+        <p class="hero-blurb">
+          Cek antrean barista sebelum berangkat. Pesan dari HP, bayar QRIS atau tunai, ambil pakai PIN 4 digit.
+        </p>
+
+        <!-- Floating Pop Card Left: Live Queue -->
+        <div class="pop-float-card pfc-queue">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:11px; font-weight:800; text-transform:uppercase;">Antrean Bar</span>
+            <span class="pop-tag num">±4 mnt</span>
+          </div>
+          <div class="num" style="font-size:26px; font-weight:800; line-height:1;">2 Gelas</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">Kopi Daeng · Pettarani</div>
+        </div>
+
+        <!-- Floating Pop Card Right: Pickup PIN -->
+        <div class="pop-float-card pfc-ticket">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:11px; font-weight:800; text-transform:uppercase;">PIN Ambil</span>
+            <span class="pop-tag">Siap</span>
+          </div>
+          <div class="num" style="font-size:32px; font-weight:800; letter-spacing:0.14em;">4829</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:2px;">Tunjukkan ke barista di bar</div>
+        </div>
+
+        <!-- CENTERPIECE INTERACTIVE PHONE (Ref 1) -->
+        <div class="phone-wrap">
+          <div class="phone-screen">
+            <div class="phone-notch-bar">
+              <span class="num">08:41</span>
+              <div class="dynamic-island"></div>
+              <span class="num">5G</span>
+            </div>
+            <div class="phone-app-head">
+              <div class="phone-logo">ORDERIN</div>
+              <span class="pop-tag">Makassar</span>
+            </div>
+            <div class="phone-body" id="phone-body"></div>
+            <div class="phone-tabbar">
+              <button id="ptab-shops" class="active" onclick="setPhoneMode('shops')">Kedai</button>
+              <button id="ptab-menu" onclick="setPhoneMode('menu')">Menu</button>
+              <button id="ptab-ticket" onclick="setPhoneMode('ticket')">Tiket</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- LOWER BAND: VECTOR 2 + LIVE MAKASSAR DIRECTORY -->
+  <section id="directory" class="story-band">
+    <div class="story-inner">
+      <div>
+        <!-- Custom Vector 2: Takeaway Cups Cluster with Bold Shadow -->
+        <svg viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:300px;">
+          <path d="M48 174 C98 158, 224 162, 286 178 C298 182, 294 202, 272 204 C216 208, 128 198, 58 192 C40 190, 36 178, 48 174 Z" fill="#111111"/>
+          <g transform="translate(132, 22) rotate(5)">
+            <rect x="8" y="16" width="66" height="12" rx="5" fill="#FFFFFF" stroke="#111111" stroke-width="4"/>
+            <path d="M16 16 L22 4 L60 4 L66 16 Z" fill="#FFFFFF" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M14 28 L22 118 C23 124, 28 128, 34 128 L48 128 C54 128, 59 124, 60 118 L68 28 Z" fill="#FFFFFF" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M17 62 L65 62 L62 96 L20 96 Z" fill="#FAF2ED" stroke="#111111" stroke-width="3.5"/>
+          </g>
+          <g transform="translate(36, 48) rotate(-8)">
+            <path d="M46 18 L54 -6" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+            <path d="M14 34 C14 12, 78 12, 78 34 Z" fill="#FFFFFF" stroke="#111111" stroke-width="4"/>
+            <rect x="8" y="30" width="76" height="12" rx="6" fill="#FF5500" stroke="#111111" stroke-width="4"/>
+            <path d="M15 42 L24 134 C25 140, 30 144, 36 144 L56 144 C62 144, 67 140, 68 134 L77 42 Z" fill="#FF5500" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M18 74 L74 74 L71 108 L21 108 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.5"/>
+            <circle cx="46" cy="91" r="8" fill="#111111"/>
+          </g>
+          <g transform="translate(182, 68) rotate(7)">
+            <rect x="6" y="14" width="66" height="11" rx="5" fill="#111111"/>
+            <path d="M12 25 L20 110 C21 116, 26 120, 32 120 L46 120 C52 120, 57 116, 58 110 L66 25 Z" fill="#FF5500" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M15 54 L63 54 L60 84 L18 84 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.5"/>
+            <path d="M30 69 L48 69" stroke="#111111" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+
+      <div>
+        <div class="story-kicker">Kedai Buka Sekarang</div>
+        <h2 class="story-title">Pesan duluan dari jalan, langsung ambil pas tiba di bar.</h2>
+        <div id="dir-grid" class="dir-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const SHOPS = [
+      { slug: "kopi-daeng", name: "Kopi Daeng", area: "Jl. Pettarani No. 18", wait: "4 mnt", q: 2 },
+      { slug: "ruang-seduh", name: "Ruang Seduh", area: "Jl. Penghibur, Losari", wait: "9 mnt", q: 4 },
+      { slug: "kawan-kopi", name: "Kawan Kopi", area: "Jl. Hertasning Raya", wait: "2 mnt", q: 0 }
+    ];
+    const MENU = [
+      { id: "m1", name: "Kopi Susu Gula Aren", price: 22000 },
+      { id: "m2", name: "V60 Flores Bajawa", price: 25000 },
+      { id: "m3", name: "Matcha Latte Dingin", price: 27000 }
+    ];
+
+    let phoneMode = "shops";
+    let activeShop = SHOPS[0];
+    let cart = { m1: 1 };
+    let search = "";
+
+    const rp = (n) => "Rp " + n.toLocaleString("id-ID");
+
+    function setPhoneMode(mode) {
+      phoneMode = mode;
+      ["shops", "menu", "ticket"].forEach(m => {
+        document.getElementById("ptab-" + m).classList.toggle("active", m === mode);
+      });
+      renderPhone();
+    }
+
+    function selectShop(slug) {
+      activeShop = SHOPS.find(s => s.slug === slug) || SHOPS[0];
+      setPhoneMode("menu");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function addCart(id, delta) {
+      const next = (cart[id] || 0) + delta;
+      if (next <= 0) delete cart[id];
+      else cart[id] = next;
+      renderPhone();
+    }
+
+    function renderDirectory() {
+      document.getElementById("dir-grid").innerHTML = SHOPS.map(s => `
+        <button class="dir-card" onclick="selectShop('${s.slug}')">
+          <div class="dir-top">
+            <span class="dir-name">${s.name}</span>
+            <span class="pop-tag">Buka</span>
+          </div>
+          <div class="dir-addr">${s.area}</div>
+          <div class="dir-wait num">${s.q > 0 ? `${s.q} antrean · ±${s.wait}` : `Kosong · ±${s.wait}`}</div>
+        </button>
+      `).join("");
+    }
+
+    function renderPhone() {
+      const el = document.getElementById("phone-body");
+      if (phoneMode === "shops") {
+        const list = SHOPS.filter(s => s.name.toLowerCase().includes(search.toLowerCase()) || s.area.toLowerCase().includes(search.toLowerCase()));
+        el.innerHTML = `
+          <div class="phone-greet">Pilih kedai</div>
+          <div class="phone-sub">Cek antrean live Makassar</div>
+          <input class="phone-search" placeholder="Cari kedai..." value="${search}" oninput="search=this.value; renderPhone();" />
+          ${list.map(s => `
+            <button class="mini-card" onclick="selectShop('${s.slug}')">
+              <div>
+                <div class="mini-card-title">${s.name}</div>
+                <div class="mini-card-sub">${s.area}</div>
+              </div>
+              <span class="mini-pill num">±${s.wait}</span>
+            </button>
+          `).join("")}
+        `;
+      } else if (phoneMode === "menu") {
+        let total = 0, count = 0;
+        for (const [id, q] of Object.entries(cart)) {
+          const it = MENU.find(m => m.id === id);
+          if (it) { total += it.price * q; count += q; }
+        }
+        el.innerHTML = `
+          <div class="phone-greet">${activeShop.name}</div>
+          <div class="phone-sub num">${activeShop.q} antrean · ±${activeShop.wait}</div>
+          <div>
+            ${MENU.map(m => {
+              const q = cart[m.id] || 0;
+              return `
+                <div class="p-menu-row">
+                  <div>
+                    <div class="p-menu-name">${m.name}</div>
+                    <div class="p-menu-price num">${rp(m.price)}</div>
+                  </div>
+                  ${q === 0
+                    ? `<button class="p-qty-btn" onclick="addCart('${m.id}', 1)">+ Tambah</button>`
+                    : `<div class="p-qty-ctrl">
+                         <button onclick="addCart('${m.id}', -1)">−</button>
+                         <span class="num">${q}</span>
+                         <button onclick="addCart('${m.id}', 1)">+</button>
+                       </div>`
+                  }
+                </div>
+              `;
+            }).join("")}
+          </div>
+          ${count > 0 ? `
+            <button class="btn-pop-full" onclick="setPhoneMode('ticket')">
+              <span class="num">${count} item</span>
+              <span class="num">Pesan · ${rp(total)} ›</span>
+            </button>
+          ` : ""}
+        `;
+      } else {
+        el.innerHTML = `
+          <div class="phone-greet">Tiket #03</div>
+          <div class="phone-sub">${activeShop.name} · Sedang diseduh</div>
+          <div class="mini-card" style="background:var(--lime); cursor:default; margin-top:10px;">
+            <div>
+              <div style="font-size:11px; font-weight:700;">PIN Pengambilan</div>
+              <div class="num" style="font-size:28px; font-weight:800; letter-spacing:0.12em;">4829</div>
+            </div>
+            <span class="mini-pill" style="background:#fff;">±4 mnt</span>
+          </div>
+          <div class="mini-card" style="cursor:default;">
+            <div>
+              <div class="mini-card-title">Status: Diseduh</div>
+              <div class="mini-card-sub">Tunjukkan PIN ini ke barista</div>
+            </div>
+            <span class="pop-tag">QRIS</span>
+          </div>
+          <button class="nav-chip" style="width:100%; text-align:center; cursor:pointer; margin-top:8px;" onclick="setPhoneMode('menu')">
+            Pesan lagi
+          </button>
+        `;
+      }
+    }
+
+    renderDirectory();
+    renderPhone();
+  </script>
+</body>
+</html>

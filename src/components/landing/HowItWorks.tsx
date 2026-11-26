@@ -1,44 +1,71 @@
-import { Banknote, ListOrdered, Store } from "lucide-react";
+import { StepIllustration } from "@/components/CoffeeVectors";
 
-/**
- * 3-step row (T29, konsep landingpage2.html): Pilih dari Menu / Bayar di
- * Awal / Pantau Antrean Langsung. Mobile stack, desktop 3-col row.
- */
 const STEPS = [
   {
-    icon: ListOrdered,
-    title: "Pilih dari Menu",
-    description: "Jelajahi pilihan racikan premium dan signature favoritmu.",
+    num: "01 / PILIH",
+    step: 1 as const,
+    title: "Cek antrean & pilih kopi",
+    description:
+      "Buka halaman kedai langsung dari browser. Lihat estimasi tunggu real-time sebelum memesan.",
   },
   {
-    icon: Banknote,
-    title: "Bayar di Awal",
-    description: "Checkout yang aman dan cepat langsung dari perangkatmu.",
+    num: "02 / BAYAR",
+    step: 2 as const,
+    title: "Scan QRIS atau transfer",
+    description:
+      "Bayar langsung ke rekening kedai tanpa biaya perantara. Barista mulai meracik segera setelah lunas.",
   },
   {
-    icon: Store,
-    title: "Pantau Antrean Langsung",
-    description: "Tahu persis kapan kopimu siap diambil.",
+    num: "03 / AMBIL",
+    step: 3 as const,
+    title: "Tunjukkan PIN 4 digit",
+    description:
+      "Tiba pas status berubah jadi Siap Diambil. Tunjukkan PIN ke barista, ambil kopimu, langsung jalan.",
   },
 ];
 
+/**
+ * 3-panel monochrome illustrated strip (ui-prototype-v2).
+ */
 export function HowItWorks() {
   return (
-    <section className="mx-auto w-full max-w-[1200px] scroll-mt-24 border-t border-border px-6 py-12 md:px-12 md:py-16" id="how-it-works">
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-        {STEPS.map((step) => (
-          <div key={step.title} className="flex items-start gap-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-muted text-primary">
-              <step.icon className="h-5 w-5" />
+    <section
+      id="how-it-works"
+      className="scroll-mt-24 border-y border-border bg-muted px-6 py-14 md:px-10"
+    >
+      <div className="mx-auto max-w-[1120px]">
+        <div className="mb-8 text-center">
+          <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+            Cara Kerja
+          </p>
+          <h2 className="font-serif text-2xl font-bold text-foreground md:text-[32px]">
+            Tiga langkah simpel skip antre
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {STEPS.map((item) => (
+            <div
+              key={item.num}
+              className="flex flex-col gap-4 rounded-[6px] border border-border bg-card p-6"
+            >
+              <span className="font-mono text-[11.5px] font-semibold text-muted-foreground">
+                {item.num}
+              </span>
+              <div className="flex h-[120px] items-center justify-center">
+                <StepIllustration step={item.step} />
+              </div>
+              <div>
+                <h3 className="mb-1.5 font-serif text-xl font-bold text-foreground">
+                  {item.title}
+                </h3>
+                <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+                  {item.description}
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="mb-1 font-bold text-foreground">{step.title}</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {step.description}
-              </p>
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none">
+  <!-- Bold solid black cast shadow (TWO 26 chair-cluster vibe) -->
+  <path d="M48 174 C98 158, 224 162, 286 178 C298 182, 294 202, 272 204 C216 208, 128 198, 58 192 C40 190, 36 178, 48 174 Z" fill="#111111"/>
+
+  <!-- Back Cup (White + Ink) -->
+  <g transform="translate(132, 22) rotate(5)">
+    <rect x="8" y="16" width="66" height="12" rx="5" fill="#FFFFFF" stroke="#111111" stroke-width="4"/>
+    <path d="M16 16 L22 4 L60 4 L66 16 Z" fill="#FFFFFF" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M14 28 L22 118 C23 124, 28 128, 34 128 L48 128 C54 128, 59 124, 60 118 L68 28 Z" fill="#FFFFFF" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M17 62 L65 62 L62 96 L20 96 Z" fill="#FAF6F0" stroke="#111111" stroke-width="3.5"/>
+  </g>
+
+  <!-- Left Hero Cup (Pop Orange + Ink) -->
+  <g transform="translate(36, 48) rotate(-8)">
+    <path d="M46 18 L54 -6" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+    <path d="M14 34 C14 12, 78 12, 78 34 Z" fill="#FFFFFF" stroke="#111111" stroke-width="4"/>
+    <rect x="8" y="30" width="76" height="12" rx="6" fill="#FF5500" stroke="#111111" stroke-width="4"/>
+    <path d="M15 42 L24 134 C25 140, 30 144, 36 144 L56 144 C62 144, 67 140, 68 134 L77 42 Z" fill="#FF5500" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Sleeve -->
+    <path d="M18 74 L74 74 L71 108 L21 108 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.5"/>
+    <circle cx="46" cy="91" r="8" fill="#111111"/>
+  </g>
+
+  <!-- Right Cup (Pop Orange + White Sleeve) -->
+  <g transform="translate(182, 68) rotate(7)">
+    <rect x="6" y="14" width="66" height="11" rx="5" fill="#111111"/>
+    <path d="M12 25 L20 110 C21 116, 26 120, 32 120 L46 120 C52 120, 57 116, 58 110 L66 25 Z" fill="#FF5500" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M15 54 L63 54 L60 84 L18 84 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.5"/>
+    <path d="M30 69 L48 69" stroke="#111111" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>

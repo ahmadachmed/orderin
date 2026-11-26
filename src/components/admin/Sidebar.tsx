@@ -44,13 +44,15 @@ export default function Sidebar({ tenantSlug }: SidebarProps) {
 
   return (
     <aside className="fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-border bg-card">
-      <div className="px-6 py-5">
-        <p className="text-xl font-bold tracking-tight text-foreground">HeadwayBrew</p>
+      <div className="border-b border-border px-6 py-5">
+        <p className="font-serif text-xl font-bold tracking-tight text-foreground">
+          HeadwayBrew
+        </p>
         <p className="mt-0.5 text-xs font-medium tracking-wide text-muted-foreground">
-          Admin Console
+          Barista Console
         </p>
       </div>
-      <nav className="flex flex-1 flex-col gap-1 px-3" aria-label="Navigasi admin">
+      <nav className="flex flex-1 flex-col gap-1 px-3 pt-3" aria-label="Navigasi admin">
         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
           const target = href(tenantSlug);
           const active = isActive(target);
@@ -59,13 +61,13 @@ export default function Sidebar({ tenantSlug }: SidebarProps) {
               key={target}
               href={target}
               aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
+              className={`flex items-center gap-3 rounded-[4px] px-4 py-2.5 text-sm font-medium transition-colors ${
                 active
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
-              <Icon className="h-5 w-5" />
+              <Icon className="h-4 w-4" />
               {label}
             </a>
           );
@@ -75,9 +77,9 @@ export default function Sidebar({ tenantSlug }: SidebarProps) {
         <button
           type="button"
           onClick={() => void handleLogout()}
-          className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-rose-400 transition-colors hover:bg-rose-500/10"
+          className="flex w-full items-center gap-3 rounded-[4px] px-4 py-2.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
         >
-          <LogOut className="h-5 w-5" />
+          <LogOut className="h-4 w-4" />
           Keluar
         </button>
       </div>

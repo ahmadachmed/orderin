@@ -173,7 +173,7 @@ export default function AdminMenuPage() {
 
       <main className="mx-auto max-w-5xl p-4">
         {error && (
-          <p className="mb-3 rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-400">
+          <p className="mb-3 rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-destructive">
             {error.message}
             {error.upgradeUrl ? (
               <Link
@@ -331,7 +331,7 @@ export default function AdminMenuPage() {
                       onClick={() => toggleAvailable(item)}
                       className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                         item.isAvailable
-                          ? "bg-emerald-500/15 text-emerald-400"
+                          ? "bg-emerald-500/15 text-success"
                           : "bg-secondary text-muted-foreground"
                       }`}
                     >
@@ -347,7 +347,7 @@ export default function AdminMenuPage() {
                     </button>
                     <button
                       onClick={() => onDelete(item.id)}
-                      className="rounded-md border border-rose-500/50 px-2.5 py-1 text-xs font-medium text-rose-400 hover:bg-rose-500/10"
+                      className="rounded-md border border-rose-500/50 px-2.5 py-1 text-xs font-medium text-destructive hover:bg-rose-500/10"
                     >
                       Hapus
                     </button>

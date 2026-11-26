@@ -2,16 +2,13 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { effectiveOpen } from "@/lib/open";
-import { Logo } from "@/components/landing/Logo";
+import { ArchedWordmark } from "@/components/CoffeeVectors";
 import { Hero } from "@/components/landing/Hero";
 import { HowItWorks } from "@/components/landing/HowItWorks";
-import { Features } from "@/components/landing/Features";
 import { OwnerCta } from "@/components/landing/OwnerCta";
-import { FinalCta } from "@/components/landing/FinalCta";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { Button } from "@/components/ui/button";
 import PopularShops, { getPopularShops } from "@/components/landing/PopularShops";
-import ScrollToSearch from "@/components/landing/ScrollToSearch";
 
 export const dynamic = "force-dynamic";
 
@@ -19,14 +16,15 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+const MARQUEE_ITEMS = [
+  "Pesan kopi langsung dari browser",
+  "Estimasi antrean real-time",
+  "Bayar QRIS langsung ke kedai · 0% komisi",
+  "Ambil cepat pakai PIN 4 digit",
+];
+
 /**
- * Modern marketing landing page for HeadwayBrew (T29, PLAN section 13).
- *
- * Server-rendered tenant list is reused for both discovery (shop search grid)
- * and live social proof (open shop counter). The page remains a thin server
- * component: sticky header, hero (with live search card), 3-step row, popular
- * shops placeholder, feature grid, owner CTA, final CTA, and footer are
- * server-rendered, while only the live search/filter grid is client-side.
+ * Monochrome Midnight Navy & Pure White Editorial Landing Page (ui-prototype-v2).
  */
 export default async function Home() {
   const tenants = await prisma.tenant.findMany({
@@ -49,53 +47,57 @@ export default async function Home() {
     0,
   );
 
-  // T29-2 / D3 — Kedai Paling Populer: server-side (RSC, no new endpoint).
-  // Top 3 tenants by non-CANCELLED order volume in the last 30 days.
   const popularShops = await getPopularShops(prisma);
 
   return (
-    <div className="relative min-h-screen w-full bg-background">
-      {/* Sticky header (D11): logo + nav + CTA Pesan Sekarang + Daftar Kedai */}
-      <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between px-6 md:px-12">
-          <Logo />
-          <nav className="hidden items-center gap-8 md:flex">
-            <ScrollToSearch className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-              Pesan
-            </ScrollToSearch>
-            <Link
-              href="#how-it-works"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-background text-foreground">
+      {/* 1. Quiet Crisp Navy Marquee Strip */}
+      <div className="select-none overflow-hidden bg-primary py-1.5 text-primary-foreground">
+        <div className="marquee-track">
+          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
+            <span
+              key={i}
+              className="inline-flex items-center gap-5 pr-5 text-[11.5px] font-medium tracking-[0.04em] whitespace-nowrap"
             >
+              <span>{i === 0 || i === 4 ? `${openCount} kedai buka sekarang` : item}</span>
+              <span className="opacity-40">·</span>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* 2. Minimal Editorial Header */}
+      <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
+        <div className="mx-auto flex h-[70px] w-full max-w-[1120px] items-center justify-between gap-4 px-6 md:px-10">
+          <nav className="hidden items-center gap-7 text-[13.5px] font-medium md:flex">
+            <a href="#popular" className="hover:underline hover:underline-offset-4">
+              Kedai Populer
+            </a>
+            <a href="#how-it-works" className="hover:underline hover:underline-offset-4">
               Cara Kerja
-            </Link>
-            <Link
-              href="#tentang"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Tentang
-            </Link>
-            {/* Monetisation Phase 3 / T19 — pricing page (issue #257) */}
-            <Link
-              href="/pricing"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
+            </a>
+            <Link href="/pricing" className="hover:underline hover:underline-offset-4">
               Harga
             </Link>
           </nav>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/register"
-              className="text-sm font-semibold text-primary transition-colors hover:text-primary/80"
+
+          <Link href="/" aria-label="HeadwayBrew" className="inline-flex items-center">
+            <ArchedWordmark id="nav-arch" width={142} height={36} />
+          </Link>
+
+          <div className="flex items-center gap-2.5">
+            <a
+              href="#shop-search"
+              className="hidden rounded-[4px] px-3 py-1.5 text-[12.5px] font-semibold text-foreground hover:bg-muted sm:inline-flex"
             >
-              Daftar Kedai
-            </Link>
+              Lacak Pesanan
+            </a>
             <Button
               asChild
-              size="lg"
-              className="hidden h-auto rounded-full px-5 py-2.5 text-sm font-bold md:inline-flex"
+              size="sm"
+              className="rounded-[4px] px-3.5 py-2 text-[12.5px] font-semibold"
             >
-              <ScrollToSearch>Pesan Sekarang</ScrollToSearch>
+              <Link href="/register">Daftar Kedai</Link>
             </Button>
           </div>
         </div>
@@ -103,15 +105,9 @@ export default async function Home() {
 
       <main>
         <Hero openCount={openCount} tenants={tenants} />
-        <HowItWorks />
-
-        {/* T29-2 — Kedai Paling Populer (data real, server-side). D4:
-            <3 tampil seadanya, 0 → section disembunyikan (null). */}
         <PopularShops shops={popularShops} />
-
-        <Features />
+        <HowItWorks />
         <OwnerCta />
-        <FinalCta />
       </main>
 
       <LandingFooter />

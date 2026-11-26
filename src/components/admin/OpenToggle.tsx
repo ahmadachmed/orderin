@@ -116,7 +116,7 @@ export default function OpenToggle({ onLoaded }: OpenToggleProps) {
         </button>
       </div>
       {error ? (
-        <p role="alert" className="text-xs font-medium text-rose-400">
+        <p role="alert" className="text-xs font-medium text-destructive">
           {error}
         </p>
       ) : null}

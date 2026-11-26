@@ -219,7 +219,7 @@ export default function AdminDashboardPage() {
 
       <main className="mx-auto max-w-7xl p-4">
         {error && (
-          <p className="mb-3 rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-400">
+          <p className="mb-3 rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-destructive">
             {error} — mencoba lagi…
           </p>
         )}
@@ -270,7 +270,7 @@ export default function AdminDashboardPage() {
               className="mt-4 w-full rounded-lg border border-border px-3 py-2 text-center font-mono text-2xl tracking-[0.5em] text-foreground focus:border-ring focus:outline-none"
             />
             {pinError && (
-              <p className="mt-2 text-sm text-rose-400">{pinError}</p>
+              <p className="mt-2 text-sm text-destructive">{pinError}</p>
             )}
             <div className="mt-4 flex justify-end gap-2">
               <button

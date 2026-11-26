@@ -1,28 +1,18 @@
 "use client";
 
 /**
- * Landing search card (issue #134) + tenant grid filter (issue #142).
- *
- * Client component: receives the server-fetched tenant list as a prop and
- * filters it live as the user types (name case-insensitive substring OR
- * normalized-slug substring). While typing, a suggestion dropdown (issue
- * #153) lists up to 5 matching kedai under the input — clicking one opens
- * the shop directly. On submit:
- *   - exactly one exact name/slug match  → redirect /[slug]
- *   - multiple matches                   → keep the filtered grid visible
- *   - zero matches                       → inline "Kedai tidak ditemukan" alert
- * Invalid input renders an inline error instead of navigating.
+ * Landing search card + tenant grid filter.
+ * Monochrome Midnight Navy (#11223E) on Pure White (#FFFFFF) per ui-prototype-v2.
  */
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { formatOperatingHours } from "@/lib/time";
 import { effectiveOpen } from "@/lib/open";
+import { DrinkVector, pickDrinkVector } from "@/components/CoffeeVectors";
 
 /** Same pattern as src/app/api/slug-check/route.ts (T8). */
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -45,9 +35,7 @@ export interface ShopTenant {
   phone?: string | null;
   openTime?: string;
   closeTime?: string;
-  /** SETTINGS-05/LAND-01 — IANA zone for displaying opening hours (e.g. "Asia/Makassar"). */
   timezone?: string | null;
-  /** #207/#213 — admin Buka/Tutup toggle override window (UTC), from lib/open.ts. */
   isOpenOverrideUntil?: string | Date | null;
 }
 
@@ -63,10 +51,7 @@ export function filterTenants(tenants: ShopTenant[], raw: string): ShopTenant[] 
 }
 
 /**
- * T25-5 — operating-hours label for the landing card. Converts the UTC
- * "HH:mm" pair to the tenant's timezone via formatOperatingHours and appends
- * the "besok" marker when the range wraps past midnight (close < open
- * post-conversion). Null or invalid timezone → raw UTC + "UTC" suffix.
+ * Operating-hours label for the landing card.
  */
 export function formatHoursLabel(
   open: string,
@@ -92,12 +77,7 @@ export function formatHoursLabel(
 }
 
 /**
- * T26/#213 — badge open/closed, konsisten dgn shop page (SOURCE OF TRUTH
- * lib/open.ts `effectiveOpen`): while an admin override is active the toggle
- * flag wins; otherwise the schedule governs. `isOpen` stays a hard gate so a
- * force-closed shop never shows "Buka" even after its override window lapses
- * (legacy T26 semantics preserved when no override is set). Tenant tanpa jam
- * buka → fallback ke flag isOpen saja (behavior lama, jangan break).
+ * Open/closed badge consistent with shop page (`effectiveOpen`).
  */
 export function isShopOpen(t: ShopTenant, now: Date = new Date()): boolean {
   const { openTime, closeTime } = t;
@@ -126,7 +106,6 @@ export default function ShopSearchForm({ tenants }: ShopSearchFormProps) {
   const [error, setError] = useState<string | null>(null);
 
   const visible = filterTenants(tenants, value);
-  // Issue #153 — suggestion dropdown: up to 5 matches while typing.
   const suggestions = value.trim() ? visible.slice(0, 5) : [];
 
   function handleSuggestionClick(slug: string) {
@@ -152,13 +131,11 @@ export default function ShopSearchForm({ tenants }: ShopSearchFormProps) {
       (t) => t.slug === slug || t.name.toLowerCase() === q
     );
 
-    // Persis satu match (name atau slug) → buka kedai.
     if (exact.length === 1) {
       setError(null);
       router.push(`/${exact[0].slug}`);
       return;
     }
-    // Nol match → error inline; banyak/parsial → biarkan grid filter tampil.
     if (visible.length === 0) {
       setError("Kedai tidak ditemukan");
       return;
@@ -167,122 +144,126 @@ export default function ShopSearchForm({ tenants }: ShopSearchFormProps) {
   }
 
   return (
-    <div className="flex flex-col gap-10">
-      {/* Search / Slug Input Card (kanon beranda.html) */}
-      <section className="flex flex-col gap-5 rounded-xl border border-border bg-card p-5 shadow-lg">
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-          <div className="flex flex-col gap-3">
-            <label
-              htmlFor="shop-search"
-              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-            >
-              Masukkan Nama Kedai
-            </label>
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                id="shop-search"
-                placeholder="kopi-senja"
-                value={value}
-                onChange={(e) => {
-                  setValue(e.target.value);
-                  if (error) setError(null);
-                }}
-                aria-invalid={error ? true : undefined}
-                className="h-12 rounded-lg border-border bg-background pl-11"
-              />
-            </div>
-            {error ? (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-            ) : null}
-            {suggestions.length > 0 ? (
-              <Card className="mt-1 overflow-hidden rounded-xl border-border shadow-lg">
-                <ul role="listbox" aria-label="Saran kedai" className="divide-y divide-border">
-                  {suggestions.map((t: ShopTenant) => (
-                    <li key={t.slug} role="option">
-                      <button
-                        type="button"
-                        onClick={() => handleSuggestionClick(t.slug)}
-                        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-muted active:scale-[0.99]"
-                      >
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-bold text-foreground">
-                            {t.name}
-                          </span>
-                          {t.address ? (
-                            <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                              {t.address}
-                            </span>
-                          ) : null}
-                        </span>
-                        <Badge
-                          className={`shrink-0 ${
-                            isShopOpen(t)
-                              ? "border-success/20 bg-success/10 text-success"
-                              : "border-border bg-muted text-muted-foreground"
-                          }`}
-                        >
-                          {isShopOpen(t) ? "Buka" : "Tutup"}
-                        </Badge>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            ) : null}
-          </div>
+    <div className="flex flex-col gap-6">
+      {/* Reference Input Box: Crisp 1px Navy border + Solid Navy Submit button */}
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-2.5">
+        <label
+          htmlFor="shop-search"
+          className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+        >
+          Masukkan Nama Kedai
+        </label>
+        <div className="flex overflow-hidden rounded-[4px] border border-primary bg-background">
+          <Input
+            id="shop-search"
+            placeholder="kopi-senja"
+            value={value}
+            onChange={(e) => {
+              setValue(e.target.value);
+              if (error) setError(null);
+            }}
+            aria-invalid={error ? true : undefined}
+            className="h-12 flex-1 rounded-none border-0 bg-transparent px-4 text-sm text-foreground shadow-none focus-visible:ring-0"
+          />
           <Button
             type="submit"
-            className="h-auto w-full rounded-xl py-3.5 font-bold shadow-lg shadow-primary/20"
+            className="h-12 shrink-0 rounded-none bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
           >
             <span>Lanjut</span>
-            <ArrowRight className="h-5 w-5" />
+            <ArrowRight className="ml-1.5 h-4 w-4" />
           </Button>
-        </form>
-      </section>
+        </div>
 
-      {/* Tenant Grid — filtered live by the query above. */}
+        {error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
+
+        {suggestions.length > 0 ? (
+          <div className="overflow-hidden rounded-[6px] border border-primary bg-card shadow-md">
+            <ul role="listbox" aria-label="Saran kedai" className="divide-y divide-border">
+              {suggestions.map((t: ShopTenant) => {
+                const open = isShopOpen(t);
+                return (
+                  <li key={t.slug} role="option" aria-selected={false}>
+                    <button
+                      type="button"
+                      onClick={() => handleSuggestionClick(t.slug)}
+                      className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-muted"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate font-serif text-base font-bold text-foreground">
+                          {t.name}
+                        </span>
+                        {t.address ? (
+                          <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                            {t.address}
+                          </span>
+                        ) : null}
+                      </span>
+                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-0.5 text-[11px] font-semibold text-foreground">
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            open ? "bg-success" : "bg-muted-foreground"
+                          }`}
+                        />
+                        {open ? "Buka" : "Tutup"}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : null}
+      </form>
+
+      {/* Live filtered tenant list (max 5 preview cards) */}
       {tenants.length === 0 ? (
-        <p className="rounded-xl border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground">
+        <p className="rounded-[6px] border border-border bg-muted px-4 py-8 text-center text-sm text-muted-foreground">
           Belum ada kedai terdaftar.
         </p>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {/* Landing preview: max 5 kedai (T29-A fix round 2). Suggestion
-              dropdown di atas sudah cap 5; filter/submit logic pakai `visible`
-              penuh, tidak berubah. */}
-          {visible.slice(0, 5).map((t: ShopTenant) => (
-            <li key={t.slug}>
-              <Link href={`/${t.slug}`} className="block">
-                <Card className="p-4 transition active:scale-[0.99]">
-                  <div className="flex items-center justify-between gap-3">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {visible.slice(0, 5).map((t: ShopTenant) => {
+            const open = isShopOpen(t);
+            return (
+              <li key={t.slug}>
+                <Link
+                  href={`/${t.slug}`}
+                  className="group flex items-center justify-between gap-3 rounded-[6px] border border-border bg-card p-3.5 transition-all hover:-translate-y-0.5 hover:border-primary"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[4px] border border-border bg-muted">
+                      <DrinkVector kind={pickDrinkVector(t.name)} size={32} />
+                    </div>
                     <div className="min-w-0">
-                      <h2 className="truncate text-base font-bold text-foreground">{t.name}</h2>
+                      <h2 className="truncate font-serif text-base font-bold text-foreground">
+                        {t.name}
+                      </h2>
                       {t.address ? (
-                        <p className="mt-0.5 truncate text-sm text-muted-foreground">{t.address}</p>
+                        <p className="truncate text-xs text-muted-foreground">{t.address}</p>
                       ) : null}
                       {t.openTime && t.closeTime ? (
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
                           {formatHoursLabel(t.openTime, t.closeTime, t.timezone, t.phone)}
                         </p>
                       ) : null}
                     </div>
-                    <Badge
-                      className={`shrink-0 ${
-                        isShopOpen(t)
-                          ? "border-success/20 bg-success/10 text-success"
-                          : "border-border bg-muted text-muted-foreground"
-                      }`}
-                    >
-                      {isShopOpen(t) ? "Buka" : "Tutup"}
-                    </Badge>
                   </div>
-                </Card>
-              </Link>
-            </li>
-          ))}
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-0.5 text-[11px] font-semibold text-foreground">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        open ? "bg-success" : "bg-muted-foreground"
+                      }`}
+                    />
+                    {open ? "Buka" : "Tutup"}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

@@ -98,7 +98,7 @@ export default function AdminLoginPage() {
         </label>
 
         {error && (
-          <p className="mt-3 rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-400">
+          <p className="mt-3 rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-destructive">
             {error}
           </p>
         )}

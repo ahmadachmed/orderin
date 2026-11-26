@@ -69,9 +69,13 @@ export default function OrderCard({
       draggable={!isTerminal}
       onDragStart={(e) => onDragStart?.(e, order)}
       onDragEnd={onDragEnd}
-      className={`p-3 transition ${
-        stuck ? "border-destructive ring-2 ring-destructive/20" : ""
-      } ${isTerminal ? "opacity-60" : "cursor-grab hover:shadow-md active:cursor-grabbing"}`}
+      className={`rounded-[4px] border-l-[3.5px] p-3 shadow-none transition ${
+        stuck
+          ? "border-destructive border-l-destructive bg-destructive/5"
+          : order.status === "READY_FOR_PICKUP"
+            ? "border-l-success"
+            : "border-l-primary"
+      } ${isTerminal ? "opacity-60" : "cursor-grab hover:border-primary active:cursor-grabbing"}`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
@@ -143,7 +147,7 @@ export default function OrderCard({
         </p>
       )}
       {order.paidAt && (
-        <p className="mt-1 text-xs text-emerald-400">
+        <p className="mt-1 text-xs text-success">
           Lunas {new Date(order.paidAt).toLocaleString("id-ID")}
           {order.paymentMethod ? ` via ${order.paymentMethod.replaceAll("_", " ")}` : ""}
         </p>

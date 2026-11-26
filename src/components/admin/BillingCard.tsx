@@ -146,7 +146,7 @@ export default function BillingCard() {
         </button>
       )}
 
-      {error && <p className="mt-2 text-xs text-rose-400">{error}</p>}
+      {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
     </section>
   );
 }
