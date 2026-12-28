@@ -102,3 +102,19 @@
   animation: search-glow 2.4s ease-in-out;
   border-radius: 1rem;
 }
+
+/* UserJot-inspired editorial typography and warm gradient surface. */
+.font-editorial {
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.hero-warm-bg {
+  background: radial-gradient(
+    ellipse 80% 55% at 50% 18%,
+    #efece5 0%,
+    #faf8f5 68%,
+    #ffffff 100%
+  );
+}
