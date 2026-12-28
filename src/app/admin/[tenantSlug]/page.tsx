@@ -193,22 +193,41 @@ export default function AdminDashboardPage() {
   }));
 
   return (
-    <div className="min-h-screen bg-muted">
-      <header className="sticky top-0 z-10 border-b border-border bg-card/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+    <div className="min-h-screen bg-white">
+      <header className="border-b border-zinc-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-lg font-bold text-foreground">
+            <h2 className="text-lg font-semibold tracking-tight text-zinc-900">
               Antrean Pesanan
-            </h1>
-            <p className="text-xs text-muted-foreground">
-              Kelola pesanan masuk dan status operasional barista.
+            </h2>
+            <p className="mt-0.5 text-xs text-zinc-500">
+              Kelola pesanan masuk dan status operasional barista · Auto-refresh 5 detik
             </p>
-            <p className="text-[10px] text-muted-foreground">Auto-refresh 5 detik</p>
+          </div>
+
+          {/* Live Summary Strip */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs">
+              <span className="text-zinc-500">Aktif </span>
+              <span className="font-semibold text-zinc-900">{orders.length}</span>
+            </div>
+            <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs">
+              <span className="text-zinc-500">Diracik </span>
+              <span className="font-semibold text-zinc-900">
+                {orders.filter((o) => o.status === "BREWING").length}
+              </span>
+            </div>
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs">
+              <span className="text-emerald-700">Siap Diambil </span>
+              <span className="font-semibold text-emerald-900">
+                {orders.filter((o) => o.status === "READY_FOR_PICKUP").length}
+              </span>
+            </div>
           </div>
         </div>
         {notice && (
-          <div className="mx-auto max-w-7xl px-4 pb-2">
-            <p className="rounded-lg bg-sky-500/10 px-3 py-1.5 text-sm text-sky-400">
+          <div className="mx-auto max-w-7xl px-6 pb-3">
+            <p className="rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-medium text-sky-800">
               {notice}
             </p>
           </div>
@@ -217,9 +236,9 @@ export default function AdminDashboardPage() {
 
       <UpsellBanner />
 
-      <main className="mx-auto max-w-7xl p-4">
+      <main className="mx-auto max-w-7xl p-6">
         {error && (
-          <p className="mb-3 rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-400">
+          <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
             {error} — mencoba lagi…
           </p>
         )}
@@ -270,14 +289,14 @@ export default function AdminDashboardPage() {
               className="mt-4 w-full rounded-lg border border-border px-3 py-2 text-center font-mono text-2xl tracking-[0.5em] text-foreground focus:border-ring focus:outline-none"
             />
             {pinError && (
-              <p className="mt-2 text-sm text-rose-400">{pinError}</p>
+              <p className="mt-2 text-xs font-medium text-rose-600">{pinError}</p>
             )}
             <div className="mt-4 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setPickupPrompt(null)}
                 disabled={submittingPin}
-                className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted"
+                className="rounded-full border border-zinc-200 bg-white px-4 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50"
               >
                 Batal
               </button>
@@ -285,7 +304,7 @@ export default function AdminDashboardPage() {
                 type="button"
                 onClick={() => void confirmPickup()}
                 disabled={submittingPin}
-                className="rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+                className="rounded-full bg-zinc-900 px-4 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-60"
               >
                 {submittingPin ? "Memverifikasi…" : "Konfirmasi"}
               </button>

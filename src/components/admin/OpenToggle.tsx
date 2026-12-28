@@ -83,10 +83,10 @@ export default function OpenToggle({ onLoaded }: OpenToggleProps) {
   }
 
   const segmentClass = (active: boolean) =>
-    `px-4 py-1.5 text-sm font-medium transition-colors ${
+    `rounded-full px-3.5 py-1 text-xs font-medium transition-all ${
       active
-        ? "bg-primary text-primary-foreground"
-        : "bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground"
+        ? "bg-white text-zinc-900 shadow-sm"
+        : "bg-transparent text-zinc-500 hover:text-zinc-900"
     } disabled:cursor-not-allowed disabled:opacity-60`;
 
   return (
@@ -94,7 +94,7 @@ export default function OpenToggle({ onLoaded }: OpenToggleProps) {
       <div
         role="group"
         aria-label="Status kedai"
-        className="inline-flex overflow-hidden rounded-lg border border-border bg-secondary"
+        className="inline-flex rounded-full border border-zinc-200 bg-zinc-100 p-0.5"
       >
         <button
           type="button"
@@ -103,7 +103,10 @@ export default function OpenToggle({ onLoaded }: OpenToggleProps) {
           onClick={() => void handleToggle(true)}
           className={segmentClass(isOpen === true)}
         >
-          Buka Toko
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+            Buka Toko
+          </span>
         </button>
         <button
           type="button"
@@ -116,7 +119,7 @@ export default function OpenToggle({ onLoaded }: OpenToggleProps) {
         </button>
       </div>
       {error ? (
-        <p role="alert" className="text-xs font-medium text-rose-400">
+        <p role="alert" className="text-xs font-medium text-rose-600">
           {error}
         </p>
       ) : null}
