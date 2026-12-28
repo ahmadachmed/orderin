@@ -1,14 +1,13 @@
-// Admin-scoped status badge (T4). T3 owns the shared components/OrderStatusBadge.
+// Admin-scoped status badge (T4). Styled for light warm-stone editorial theme.
 import type { OrderStatus } from "@/types/admin";
 
-// Dark-first styles per PLAN §2.1 badge table (bg-X/10 text-X border-X/20).
 const STYLES: Record<OrderStatus, string> = {
-  PENDING: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-  CONFIRMED: "bg-sky-500/10 text-sky-400 border-sky-500/20",
-  BREWING: "bg-primary/10 text-primary border-primary/20",
-  READY_FOR_PICKUP: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-  PICKED_UP: "bg-muted text-muted-foreground border-border",
-  CANCELLED: "bg-destructive/10 text-destructive border-destructive/20",
+  PENDING: "bg-amber-100 text-amber-800 border-amber-200",
+  CONFIRMED: "bg-sky-100 text-sky-800 border-sky-200",
+  BREWING: "bg-[#141413] text-[#FAF8F5] border-[#141413]",
+  READY_FOR_PICKUP: "bg-emerald-100 text-emerald-800 border-emerald-200",
+  PICKED_UP: "bg-stone-200 text-stone-700 border-stone-300",
+  CANCELLED: "bg-rose-100 text-rose-800 border-rose-200",
 };
 
 const LABELS: Record<OrderStatus, string> = {
@@ -27,7 +26,7 @@ export default function AdminStatusBadge({
 }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${STYLES[status]}`}
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${STYLES[status]}`}
     >
       {LABELS[status]}
     </span>

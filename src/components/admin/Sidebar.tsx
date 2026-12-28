@@ -1,10 +1,5 @@
 "use client";
 
-// Admin sidebar rail (T28 ITEM 1): fixed left rail replacing the per-page
-// top-pill nav. Items (Indonesian): Dasbor / Menu / Riwayat / Pengaturan,
-// plus Keluar (logout button, red) reusing adminLogout() + redirect "/".
-// D1: Riwayat (sprints) is the 5th item. D2: "Lihat Toko" dropped.
-
 import { usePathname, useRouter } from "next/navigation";
 import {
   History,
@@ -43,14 +38,18 @@ export default function Sidebar({ tenantSlug }: SidebarProps) {
     (href !== dashboardHref && pathname.startsWith(`${href}/`));
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-border bg-card">
-      <div className="px-6 py-5">
-        <p className="text-xl font-bold tracking-tight text-foreground">HeadwayBrew</p>
-        <p className="mt-0.5 text-xs font-medium tracking-wide text-muted-foreground">
-          Admin Console
-        </p>
+    <aside className="fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r border-zinc-200 bg-[#F9F9FB]">
+      <div className="flex items-center gap-2.5 px-5 py-4">
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-900 text-[11px] font-extrabold tracking-tight text-white">
+          hb<span className="text-amber-400">.</span>
+        </span>
+        <div>
+          <p className="text-sm font-semibold tracking-tight text-zinc-900">HeadwayBrew</p>
+        </div>
       </div>
-      <nav className="flex flex-1 flex-col gap-1 px-3" aria-label="Navigasi admin">
+
+      <nav className="flex flex-1 flex-col gap-0.5 px-3 py-2" aria-label="Navigasi admin">
+        <p className="px-3 pb-1.5 text-[11px] font-medium text-zinc-400">Workspace</p>
         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
           const target = href(tenantSlug);
           const active = isActive(target);
@@ -59,25 +58,26 @@ export default function Sidebar({ tenantSlug }: SidebarProps) {
               key={target}
               href={target}
               aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
+              className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors ${
                 active
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  ? "bg-zinc-200/75 font-semibold text-zinc-900"
+                  : "font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
               }`}
             >
-              <Icon className="h-5 w-5" />
+              <Icon className="h-4 w-4 text-zinc-500" />
               {label}
             </a>
           );
         })}
       </nav>
-      <div className="border-t border-border p-3">
+
+      <div className="border-t border-zinc-200 p-3">
         <button
           type="button"
           onClick={() => void handleLogout()}
-          className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-rose-400 transition-colors hover:bg-rose-500/10"
+          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-rose-600 transition-colors hover:bg-rose-50"
         >
-          <LogOut className="h-5 w-5" />
+          <LogOut className="h-4 w-4" />
           Keluar
         </button>
       </div>
