@@ -24,7 +24,22 @@ const geistMono = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "HeadwayBrew — Pesan Kopi, Skip Antre",
-  description: "Pesan kopi takeaway lebih dulu dan ambil saat sudah siap.",
+  description:
+    "Pesan kopi langsung dari browser, cek estimasi antrean real-time, bayar QRIS 0% komisi, dan ambil pakai PIN 4 digit.",
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "HeadwayBrew",
+    title: "HeadwayBrew — Pesan Kopi, Skip Antre",
+    description:
+      "Pesan kopi langsung dari browser, cek estimasi antrean real-time, bayar QRIS 0% komisi, dan ambil pakai PIN 4 digit.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "HeadwayBrew — Pesan Kopi, Skip Antre",
+    description:
+      "Pesan kopi langsung dari browser, cek estimasi antrean real-time, bayar QRIS 0% komisi, dan ambil pakai PIN 4 digit.",
+  },
 };
 
 export default function RootLayout({
