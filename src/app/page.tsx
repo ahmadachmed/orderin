@@ -29,9 +29,6 @@ export default function Home() {
           </Link>
 
           <nav className="hidden items-center gap-7 text-[13px] font-medium text-[#5C5A55] md:flex">
-            <a href="#kedai" className="transition-colors hover:text-[#141413]">
-              Kedai
-            </a>
             <a href="#widget" className="transition-colors hover:text-[#141413]">
               Shopfront
             </a>
@@ -40,6 +37,9 @@ export default function Home() {
             </a>
             <a href="#how-it-works" className="transition-colors hover:text-[#141413]">
               Cara Kerja
+            </a>
+            <a href="#barista" className="transition-colors hover:text-[#141413]">
+              Untuk Kedai
             </a>
             <Link href="/pricing" className="transition-colors hover:text-[#141413]">
               Harga

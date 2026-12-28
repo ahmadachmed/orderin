@@ -21,7 +21,7 @@ export function SplitShowcase() {
       </section>
 
       {/* Split Feature Section */}
-      <section id="widget" className="bg-white px-5 py-20 sm:px-8">
+      <section id="widget" className="scroll-mt-24 bg-white px-5 py-20 sm:px-8">
         <div className="mx-auto grid max-w-5xl items-center gap-12 md:grid-cols-[1.05fr_0.95fr]">
           {/* Left: Cropped App Widget Preview */}
           <div className="overflow-hidden rounded-3xl border border-[#E8E4DC] bg-[#F2EFE9] p-6 sm:p-8">
