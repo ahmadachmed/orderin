@@ -1,19 +1,21 @@
 "use client";
 
-// Self-service tenant registration (T8, PLAN §2.3).
+// Self-service tenant registration (T8, PLAN section 2.3).
 // POST /api/register — creates Tenant + TenantAdmin, sets session cookie.
 
 import { useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Eye, EyeOff } from "lucide-react";
 import { validatePasswordMatch } from "@/lib/register-validation";
 import { adminDashboardPath } from "@/lib/admin-api";
+import { AuthSplitLayout } from "@/components/auth/AuthSplitLayout";
 
 function suggestSlug(name: string): string {
   return name
     .toLowerCase()
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "") // strip diacritics
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9\s-]/g, "")
     .trim()
     .replace(/\s+/g, "-")
@@ -40,6 +42,7 @@ export default function RegisterPage() {
   const [contactEmail, setContactEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [slugAvailable, setSlugAvailable] = useState<boolean | null>(null);
   const [checkingSlug, setCheckingSlug] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,36 +50,29 @@ export default function RegisterPage() {
   const userEditedSlug = useRef(false);
   const slugCheckTimer = useRef<ReturnType<typeof setTimeout>>();
 
-  const handleShopNameChange = useCallback(
-    (value: string) => {
-      setShopName(value);
-      if (!userEditedSlug.current) {
-        setSlug(suggestSlug(value));
-      }
-    },
-    []
-  );
+  const handleShopNameChange = useCallback((value: string) => {
+    setShopName(value);
+    if (!userEditedSlug.current) {
+      setSlug(suggestSlug(value));
+    }
+  }, []);
 
-  const handleSlugChange = useCallback(
-    (value: string) => {
-      userEditedSlug.current = true;
-      setSlug(value);
-      // Debounced availability check
-      if (slugCheckTimer.current) clearTimeout(slugCheckTimer.current);
-      if (value.length >= 3 && SLUG_RE.test(value)) {
-        setCheckingSlug(true);
-        slugCheckTimer.current = setTimeout(async () => {
-          const available = await checkSlug(value);
-          setSlugAvailable(available);
-          setCheckingSlug(false);
-        }, 500);
-      } else {
-        setSlugAvailable(null);
+  const handleSlugChange = useCallback((value: string) => {
+    userEditedSlug.current = true;
+    setSlug(value);
+    if (slugCheckTimer.current) clearTimeout(slugCheckTimer.current);
+    if (value.length >= 3 && SLUG_RE.test(value)) {
+      setCheckingSlug(true);
+      slugCheckTimer.current = setTimeout(async () => {
+        const available = await checkSlug(value);
+        setSlugAvailable(available);
         setCheckingSlug(false);
-      }
-    },
-    []
-  );
+      }, 500);
+    } else {
+      setSlugAvailable(null);
+      setCheckingSlug(false);
+    }
+  }, []);
 
   const slugValid = slug.length >= 3 && slug.length <= 50 && SLUG_RE.test(slug);
 
@@ -86,8 +82,6 @@ export default function RegisterPage() {
       setError("Password minimal 6 karakter");
       return;
     }
-    // REG-08: confirm-password match must be validated client-side before
-    // hitting the API — a mismatch should never reach the server.
     const matchError = validatePasswordMatch(password, confirmPassword);
     if (matchError) {
       setError(matchError);
@@ -109,8 +103,6 @@ export default function RegisterPage() {
       if (!res.ok) {
         throw new Error(data.error ?? "Registration failed");
       }
-      // REG-10: the register API already set the session cookie — land the
-      // user straight on the dashboard, no re-login detour.
       router.push(adminDashboardPath(data.tenant.slug));
       router.refresh();
     } catch (err) {
@@ -120,30 +112,31 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted p-4">
-      <form
-        onSubmit={onSubmit}
-        className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-sm"
-      >
-        <h1 className="text-xl font-bold text-foreground">Daftar Kedai</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Daftarkan kedai kopi Anda di HeadwayBrew — gratis.
-        </p>
-
-        <label className="mt-4 block text-sm font-medium text-foreground">
-          Nama Kedai
+    <AuthSplitLayout
+      title="Daftar Kedai"
+      subtitle="Daftarkan kedai kopimu di HeadwayBrew — gratis, 0% komisi."
+    >
+      <form onSubmit={onSubmit} className="space-y-3.5">
+        <div>
+          <label htmlFor="reg-shop-name" className="block text-xs font-medium text-[#141413]">
+            Nama Kedai
+          </label>
           <input
+            id="reg-shop-name"
             value={shopName}
             onChange={(e) => handleShopNameChange(e.target.value)}
             required
-            placeholder="Kopi Senja Makassar"
-            className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-ring focus:outline-none"
+            placeholder="Kopi Senja"
+            className="mt-1 h-10 w-full rounded-xl border border-[#DFDBD2] bg-[#FAF8F5]/60 px-3.5 text-sm text-[#141413] placeholder:text-[#9A968E] focus:border-[#141413] focus:bg-white focus:outline-none"
           />
-        </label>
+        </div>
 
-        <label className="mt-3 block text-sm font-medium text-foreground">
-          Slug
+        <div>
+          <label htmlFor="reg-slug" className="block text-xs font-medium text-[#141413]">
+            Slug
+          </label>
           <input
+            id="reg-slug"
             value={slug}
             onChange={(e) => handleSlugChange(e.target.value)}
             required
@@ -151,79 +144,111 @@ export default function RegisterPage() {
             pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$"
             minLength={3}
             maxLength={50}
-            className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-ring focus:outline-none"
+            className="mt-1 h-10 w-full rounded-xl border border-[#DFDBD2] bg-[#FAF8F5]/60 px-3.5 text-sm text-[#141413] placeholder:text-[#9A968E] focus:border-[#141413] focus:bg-white focus:outline-none"
           />
           {slug.length > 0 && (
             <span className="mt-1 inline-block text-xs">
               {!slugValid ? (
-                <span className="text-rose-400">
+                <span className="text-rose-600">
                   Format: huruf kecil, angka, dan dash (contoh: kopi-senja)
                 </span>
               ) : checkingSlug ? (
-                <span className="text-muted-foreground">Mengecek…</span>
+                <span className="text-[#78756E]">Mengecek...</span>
               ) : slugAvailable === true ? (
-                <span className="text-emerald-400">✓ Slug tersedia</span>
+                <span className="text-emerald-700">Slug tersedia</span>
               ) : slugAvailable === false ? (
-                <span className="text-rose-400">✗ Slug sudah dipakai</span>
+                <span className="text-rose-600">Slug sudah dipakai</span>
               ) : null}
             </span>
           )}
-        </label>
+        </div>
 
-        <label className="mt-3 block text-sm font-medium text-foreground">
-          Username Admin
+        <div>
+          <label htmlFor="reg-username" className="block text-xs font-medium text-[#141413]">
+            Username Admin
+          </label>
           <input
+            id="reg-username"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             required
             autoComplete="username"
-            className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-ring focus:outline-none"
+            placeholder="admin_senja"
+            className="mt-1 h-10 w-full rounded-xl border border-[#DFDBD2] bg-[#FAF8F5]/60 px-3.5 text-sm text-[#141413] placeholder:text-[#9A968E] focus:border-[#141413] focus:bg-white focus:outline-none"
           />
-        </label>
+        </div>
 
-        <label className="mt-3 block text-sm font-medium text-foreground">
-          Email Kontak
+        <div>
+          <label htmlFor="reg-email" className="block text-xs font-medium text-[#141413]">
+            Email Kontak
+          </label>
           <input
+            id="reg-email"
             type="email"
             value={contactEmail}
             onChange={(e) => setContactEmail(e.target.value)}
             required
             autoComplete="email"
             placeholder="kedai@example.com"
-            className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-ring focus:outline-none"
+            className="mt-1 h-10 w-full rounded-xl border border-[#DFDBD2] bg-[#FAF8F5]/60 px-3.5 text-sm text-[#141413] placeholder:text-[#9A968E] focus:border-[#141413] focus:bg-white focus:outline-none"
           />
-          <span className="mt-1 text-xs text-muted-foreground">Email untuk notifikasi penting</span>
-        </label>
+          <span className="mt-1 block text-[11px] text-[#78756E]">
+            Email untuk notifikasi penting
+          </span>
+        </div>
 
-        <label className="mt-3 block text-sm font-medium text-foreground">
-          Password Admin
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            minLength={6}
-            autoComplete="new-password"
-            className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-ring focus:outline-none"
-          />
-          <span className="mt-1 text-xs text-muted-foreground">Minimal 6 karakter</span>
-        </label>
+        <div>
+          <label htmlFor="reg-password" className="block text-xs font-medium text-[#141413]">
+            Password Admin
+          </label>
+          <div className="relative mt-1">
+            <input
+              id="reg-password"
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={6}
+              autoComplete="new-password"
+              placeholder="Minimal 6 karakter"
+              className="h-10 w-full rounded-xl border border-[#DFDBD2] bg-[#FAF8F5]/60 pl-3.5 pr-10 text-sm text-[#141413] placeholder:text-[#9A968E] focus:border-[#141413] focus:bg-white focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Sembunyikan password" : "Lihat password"}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78756E] hover:text-[#141413]"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
 
-        <label className="mt-3 block text-sm font-medium text-foreground">
-          Konfirmasi Password
+        <div>
+          <label
+            htmlFor="reg-confirm-password"
+            className="block text-xs font-medium text-[#141413]"
+          >
+            Konfirmasi Password
+          </label>
           <input
-            type="password"
+            id="reg-confirm-password"
+            type={showPassword ? "text" : "password"}
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             required
             minLength={6}
             autoComplete="new-password"
-            className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-ring focus:outline-none"
+            placeholder="Ulangi password"
+            className="mt-1 h-10 w-full rounded-xl border border-[#DFDBD2] bg-[#FAF8F5]/60 px-3.5 text-sm text-[#141413] placeholder:text-[#9A968E] focus:border-[#141413] focus:bg-white focus:outline-none"
           />
-        </label>
+        </div>
 
         {error && (
-          <p className="mt-3 rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-400">
+          <p
+            role="alert"
+            className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs text-rose-700"
+          >
             {error}
           </p>
         )}
@@ -231,18 +256,18 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={busy}
-          className="mt-4 w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+          className="mt-2 h-10 w-full rounded-full bg-[#141413] px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#2A2A28] disabled:opacity-50"
         >
-          {busy ? "Mendaftarkan…" : "Daftar"}
+          {busy ? "Mendaftarkan..." : "Daftar"}
         </button>
 
-        <p className="mt-4 text-center text-sm text-muted-foreground">
+        <p className="pt-1 text-center text-xs text-[#6E6B64]">
           Sudah punya kedai?{" "}
-          <Link href="/login" className="font-medium text-sky-400 hover:text-sky-300">
+          <Link href="/login" className="font-semibold text-[#141413] hover:underline">
             Login di sini
           </Link>
         </p>
       </form>
-    </div>
+    </AuthSplitLayout>
   );
 }

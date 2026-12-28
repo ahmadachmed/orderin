@@ -26,19 +26,20 @@ export async function GET() {
 
   // T15 §2.2: board shows the OPEN sprint's orders + legacy orders that
   // predate the sprint migration (sprintId = null). If no sprint is OPEN,
-  // only legacy orders are shown (sprintId: "" matches nothing).
+  // only legacy orders (sprintId: null) are shown — never pass "" to a UUID column.
   const activeSprint = await db.sprint.findFirst({
     where: { status: "OPEN" },
     select: { id: true },
   });
 
+  const sprintFilter = activeSprint
+    ? { OR: [{ sprintId: activeSprint.id }, { sprintId: null }] }
+    : { sprintId: null };
+
   const orders = await db.order.findMany({
     where: {
       status: { in: ACTIVE_STATUSES },
-      OR: [
-        { sprintId: activeSprint?.id ?? "" },
-        { sprintId: null }, // legacy orders without a sprint
-      ],
+      ...sprintFilter,
     },
     orderBy: { createdAt: "asc" },
     include: {

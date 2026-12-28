@@ -1,117 +1,74 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { prisma } from "@/lib/db";
-import { effectiveOpen } from "@/lib/open";
-import { Logo } from "@/components/landing/Logo";
 import { Hero } from "@/components/landing/Hero";
-import { HowItWorks } from "@/components/landing/HowItWorks";
+import { SplitShowcase } from "@/components/landing/SplitShowcase";
 import { Features } from "@/components/landing/Features";
+import { HowItWorks } from "@/components/landing/HowItWorks";
 import { OwnerCta } from "@/components/landing/OwnerCta";
-import { FinalCta } from "@/components/landing/FinalCta";
 import { LandingFooter } from "@/components/landing/LandingFooter";
-import { Button } from "@/components/ui/button";
-import PopularShops, { getPopularShops } from "@/components/landing/PopularShops";
-import ScrollToSearch from "@/components/landing/ScrollToSearch";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
 /**
- * Modern marketing landing page for HeadwayBrew (T29, PLAN section 13).
- *
- * Server-rendered tenant list is reused for both discovery (shop search grid)
- * and live social proof (open shop counter). The page remains a thin server
- * component: sticky header, hero (with live search card), 3-step row, popular
- * shops placeholder, feature grid, owner CTA, final CTA, and footer are
- * server-rendered, while only the live search/filter grid is client-side.
+ * UserJot-inspired editorial landing page for HeadwayBrew / OrderIn.
+ * Pure static marketing page with zero database or API hits.
  */
-export default async function Home() {
-  const tenants = await prisma.tenant.findMany({
-    orderBy: { name: "asc" },
-    select: {
-      slug: true,
-      name: true,
-      address: true,
-      phone: true,
-      isOpen: true,
-      openTime: true,
-      closeTime: true,
-      timezone: true,
-      isOpenOverrideUntil: true,
-    },
-  });
-
-  const openCount = tenants.reduce(
-    (count, tenant) => (effectiveOpen(tenant) ? count + 1 : count),
-    0,
-  );
-
-  // T29-2 / D3 — Kedai Paling Populer: server-side (RSC, no new endpoint).
-  // Top 3 tenants by non-CANCELLED order volume in the last 30 days.
-  const popularShops = await getPopularShops(prisma);
-
+export default function Home() {
   return (
-    <div className="relative min-h-screen w-full bg-background">
-      {/* Sticky header (D11): logo + nav + CTA Pesan Sekarang + Daftar Kedai */}
-      <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between px-6 md:px-12">
-          <Logo />
-          <nav className="hidden items-center gap-8 md:flex">
-            <ScrollToSearch className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-              Pesan
-            </ScrollToSearch>
-            <Link
-              href="#how-it-works"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#FAF8F5] text-[#141413]">
+      {/* Minimalist Sticky Navbar */}
+      <header className="sticky top-0 z-50 border-b border-[#E8E4DC]/80 bg-[#FAF8F5]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+          <Link href="/" className="flex items-center gap-2.5 text-[#141413]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#141413] text-xs font-bold text-white">
+              H
+            </span>
+            <span className="text-[15px] font-semibold tracking-tight">HeadwayBrew</span>
+          </Link>
+
+          <nav className="hidden items-center gap-7 text-[13px] font-medium text-[#5C5A55] md:flex">
+            <a href="#widget" className="transition-colors hover:text-[#141413]">
+              Shopfront
+            </a>
+            <a href="#fitur" className="transition-colors hover:text-[#141413]">
+              Fitur
+            </a>
+            <a href="#how-it-works" className="transition-colors hover:text-[#141413]">
               Cara Kerja
-            </Link>
-            <Link
-              href="#tentang"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Tentang
-            </Link>
-            {/* Monetisation Phase 3 / T19 — pricing page (issue #257) */}
-            <Link
-              href="/pricing"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
+            </a>
+            <a href="#barista" className="transition-colors hover:text-[#141413]">
+              Untuk Kedai
+            </a>
+            <Link href="/pricing" className="transition-colors hover:text-[#141413]">
               Harga
             </Link>
           </nav>
+
           <div className="flex items-center gap-3">
             <Link
+              href="/pricing"
+              className="hidden text-[13px] font-medium text-[#5C5A55] transition-colors hover:text-[#141413] sm:inline-block"
+            >
+              Harga
+            </Link>
+            <Link
               href="/register"
-              className="text-sm font-semibold text-primary transition-colors hover:text-primary/80"
+              className="rounded-full bg-[#141413] px-4 py-2 text-[12.5px] font-medium text-white shadow-sm transition-colors hover:bg-[#2A2A28]"
             >
               Daftar Kedai
             </Link>
-            <Button
-              asChild
-              size="lg"
-              className="hidden h-auto rounded-full px-5 py-2.5 text-sm font-bold md:inline-flex"
-            >
-              <ScrollToSearch>Pesan Sekarang</ScrollToSearch>
-            </Button>
           </div>
         </div>
       </header>
 
       <main>
-        <Hero openCount={openCount} tenants={tenants} />
-        <HowItWorks />
-
-        {/* T29-2 — Kedai Paling Populer (data real, server-side). D4:
-            <3 tampil seadanya, 0 → section disembunyikan (null). */}
-        <PopularShops shops={popularShops} />
-
+        <Hero />
+        <SplitShowcase />
         <Features />
+        <HowItWorks />
         <OwnerCta />
-        <FinalCta />
       </main>
 
       <LandingFooter />
