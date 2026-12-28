@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Reveal } from "@/components/landing/Reveal";
 
 const LIFECYCLE_STEPS = [
   {
@@ -52,76 +53,83 @@ export function HowItWorks() {
     <section id="how-it-works" className="scroll-mt-24 bg-white px-5 py-16 sm:px-8">
       <div className="mx-auto grid max-w-5xl items-center gap-12 md:grid-cols-[0.9fr_1.1fr]">
         {/* Left: Interactive Step Accordion */}
-        <div>
-          <h2 className="text-3xl font-semibold leading-tight tracking-tight text-[#141413] sm:text-4xl">
-            Perjalanan <span className="font-editorial">satu pesanan.</span>
-          </h2>
+        <Reveal>
+          <div>
+            <h2 className="text-3xl font-semibold leading-tight tracking-tight text-[#141413] sm:text-4xl">
+              Perjalanan <span className="font-editorial">satu pesanan.</span>
+            </h2>
 
-          <div className="mt-8 space-y-2 border-t border-[#ECE8E0] pt-4">
-            {LIFECYCLE_STEPS.map((item, idx) => {
-              const isOpen = idx === activeIndex;
-              return (
-                <button
-                  key={item.stepTitle}
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => setActiveIndex(idx)}
-                  className="w-full border-b border-[#ECE8E0] py-3 text-left transition-all"
-                >
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`text-sm font-semibold ${
-                        isOpen ? "text-[#141413]" : "text-[#78756E]"
-                      }`}
-                    >
-                      {item.stepTitle}
-                    </span>
-                    <span className="text-xs text-[#78756E]" aria-hidden="true">
-                      {isOpen ? "-" : "+"}
-                    </span>
-                  </div>
-                  {isOpen && (
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#5C5A55]">
-                      {item.description}
-                    </p>
-                  )}
-                </button>
-              );
-            })}
+            <div className="mt-8 space-y-2 border-t border-[#ECE8E0] pt-4">
+              {LIFECYCLE_STEPS.map((item, idx) => {
+                const isOpen = idx === activeIndex;
+                return (
+                  <button
+                    key={item.stepTitle}
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setActiveIndex(idx)}
+                    className="w-full border-b border-[#ECE8E0] py-3 text-left transition-colors hover:bg-[#FAF8F5]/70"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span
+                        className={`text-sm font-semibold transition-colors ${
+                          isOpen ? "text-[#141413]" : "text-[#78756E]"
+                        }`}
+                      >
+                        {item.stepTitle}
+                      </span>
+                      <span className="text-xs text-[#78756E]" aria-hidden="true">
+                        {isOpen ? "-" : "+"}
+                      </span>
+                    </div>
+                    {isOpen && (
+                      <p className="animate-fade-up mt-1.5 text-xs leading-relaxed text-[#5C5A55]">
+                        {item.description}
+                      </p>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        </Reveal>
 
         {/* Right: Warm Stone Status Card */}
-        <div className="rounded-3xl bg-[#F2EFE9] p-7 sm:p-10">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between rounded-xl border border-[#E2DDD3] bg-white px-4 py-2.5 text-xs text-[#141413] shadow-sm">
-              <span className="font-medium">&ldquo;Es Kopi Susu Aren x 2&rdquo;</span>
-              <span className="rounded-full bg-[#EFECE5] px-2 py-0.5 text-[10px] text-[#5C5A55]">
-                Kopi Senja
-              </span>
-            </div>
-            <div className="flex items-center justify-between rounded-xl border border-[#E2DDD3] bg-white px-4 py-2.5 text-xs text-[#141413] shadow-sm">
-              <span className="font-medium">&ldquo;V60 Gayo Natural x 1&rdquo;</span>
-              <span className="rounded-full bg-[#EFECE5] px-2 py-0.5 text-[10px] text-[#5C5A55]">
-                Ruang Seduh
-              </span>
-            </div>
-            <div className="rounded-2xl border border-[#E2DDD3] bg-white p-5 shadow-md">
-              <div className="flex items-center justify-between">
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${current.badgeClass}`}
-                >
-                  {current.badge}
+        <Reveal delayMs={100}>
+          <div className="rounded-3xl bg-[#F2EFE9] p-7 sm:p-10">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between rounded-xl border border-[#E2DDD3] bg-white px-4 py-2.5 text-xs text-[#141413] shadow-sm transition-transform duration-300 hover:translate-x-1">
+                <span className="font-medium">&ldquo;Es Kopi Susu Aren x 2&rdquo;</span>
+                <span className="rounded-full bg-[#EFECE5] px-2 py-0.5 text-[10px] text-[#5C5A55]">
+                  Kopi Senja
                 </span>
-                <span className="font-mono text-xs text-[#78756E]">#ORD-4821</span>
               </div>
-              <div className="mt-2.5 text-sm font-semibold text-[#141413]">
-                {current.cardTitle}
+              <div className="flex items-center justify-between rounded-xl border border-[#E2DDD3] bg-white px-4 py-2.5 text-xs text-[#141413] shadow-sm transition-transform duration-300 hover:translate-x-1">
+                <span className="font-medium">&ldquo;V60 Gayo Natural x 1&rdquo;</span>
+                <span className="rounded-full bg-[#EFECE5] px-2 py-0.5 text-[10px] text-[#5C5A55]">
+                  Ruang Seduh
+                </span>
               </div>
-              <p className="mt-1 text-xs text-[#6E6B64]">{current.cardSub}</p>
+              <div
+                key={activeIndex}
+                className="animate-fade-up rounded-2xl border border-[#E2DDD3] bg-white p-5 shadow-md"
+              >
+                <div className="flex items-center justify-between">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${current.badgeClass}`}
+                  >
+                    {current.badge}
+                  </span>
+                  <span className="font-mono text-xs text-[#78756E]">#ORD-4821</span>
+                </div>
+                <div className="mt-2.5 text-sm font-semibold text-[#141413]">
+                  {current.cardTitle}
+                </div>
+                <p className="mt-1 text-xs text-[#6E6B64]">{current.cardSub}</p>
+              </div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
