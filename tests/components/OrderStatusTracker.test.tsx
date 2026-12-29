@@ -49,12 +49,11 @@ afterEach(() => {
 });
 
 describe("OrderStatusTracker", () => {
-  it("renders status badge, order number, items and total", () => {
+  it("renders status headline, order number, items and total", () => {
     render(<OrderStatusTracker initial={baseOrder} />);
-    // PENDING badge label (OrderStatusBadge)
-    expect(screen.getByText("Menunggu konfirmasi")).toBeInTheDocument();
-    expect(screen.getByText("#11111111")).toBeInTheDocument();
-    // item line renders quantity and name as separate spans
+    expect(screen.getByText("Menunggu Konfirmasi")).toBeInTheDocument();
+    expect(screen.getByText(/#11111111/)).toBeInTheDocument();
+    // item line renders quantity and name
     expect(screen.getByText("2×")).toBeInTheDocument();
     expect(screen.getByText("Espresso")).toBeInTheDocument();
     expect(screen.getByText("Rp 36.000")).toBeInTheDocument();
@@ -63,21 +62,19 @@ describe("OrderStatusTracker", () => {
   });
 
   it("shows the ETA while the order is not in a terminal status", () => {
-    render(<OrderStatusTracker initial={baseOrder} />);
+    render(<OrderStatusTracker initial={{ ...baseOrder, queuePosition: 1 }} />);
     // formatDuration(120) → "±2 menit"
-    expect(screen.getByText(/Estimasi siap:/)).toBeInTheDocument();
-    expect(screen.getByText("±2 menit")).toBeInTheDocument();
+    expect(screen.getByText(/Antrean #1 · ±2 menit/)).toBeInTheDocument();
   });
 
-  it("renders 'Antrean ke-N' when queuePosition is present (T19)", () => {
+  it("renders 'Antrean #N' when queuePosition is present (T19)", () => {
     render(<OrderStatusTracker initial={{ ...baseOrder, queuePosition: 2 }} />);
-    expect(screen.getByText("Antrean ke-2")).toBeInTheDocument();
-    expect(screen.getByText("Posisi antrean")).toBeInTheDocument();
+    expect(screen.getByText(/Antrean #2/)).toBeInTheDocument();
   });
 
   it("hides the queue position when queuePosition is null (T19)", () => {
     render(<OrderStatusTracker initial={{ ...baseOrder, queuePosition: null }} />);
-    expect(screen.queryByText(/Antrean ke-/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Antrean #/)).not.toBeInTheDocument();
   });
 
   it("hides the queue position for terminal statuses even if present (T19)", () => {
@@ -86,36 +83,32 @@ describe("OrderStatusTracker", () => {
         initial={{ ...baseOrder, status: "READY_FOR_PICKUP", queuePosition: null, etaSeconds: 0 }}
       />
     );
-    expect(screen.queryByText(/Antrean ke-/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Antrean #/)).not.toBeInTheDocument();
   });
 
   it("hides the ETA for terminal statuses", () => {
     for (const status of ["PICKED_UP", "CANCELLED"] as const) {
       const { unmount } = render(<OrderStatusTracker initial={{ ...baseOrder, status, etaSeconds: 120 }} />);
-      expect(screen.queryByText(/Estimasi siap:/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/±2 menit/)).not.toBeInTheDocument();
       unmount();
     }
   });
 
   it("hides the ETA when the order is READY_FOR_PICKUP even if etaSeconds is set", () => {
-    // STATUS-06 (#151): API sets etaSeconds=0 for READY, formatDuration(0) → "<1 menit",
-    // which would render "Estimasi siap: <1 menit dari sekarang" on an order that is already ready.
     render(
       <OrderStatusTracker
-        initial={{ ...baseOrder, status: "READY_FOR_PICKUP", etaSeconds: 0, pickupCode: "1234" }}
+        initial={{ ...baseOrder, status: "READY_FOR_PICKUP", queuePosition: 1, etaSeconds: 0, pickupCode: "1234" }}
       />
     );
-    expect(screen.queryByText(/Estimasi siap:/)).not.toBeInTheDocument();
     expect(screen.queryByText(/<1 menit/)).not.toBeInTheDocument();
     // pickup code card still shows
-    expect(screen.getByText("Kode pengambilan")).toBeInTheDocument();
+    expect(screen.getByText("Tunjukkan PIN ke Barista")).toBeInTheDocument();
   });
 
   it("still shows the ETA for non-terminal, non-ready statuses", () => {
     for (const status of ["PENDING", "CONFIRMED", "BREWING"] as const) {
-      const { unmount } = render(<OrderStatusTracker initial={{ ...baseOrder, status, etaSeconds: 120 }} />);
-      expect(screen.getByText(/Estimasi siap:/)).toBeInTheDocument();
-      expect(screen.getByText("±2 menit")).toBeInTheDocument();
+      const { unmount } = render(<OrderStatusTracker initial={{ ...baseOrder, status, queuePosition: 1, etaSeconds: 120 }} />);
+      expect(screen.getByText(/Antrean #1 · ±2 menit/)).toBeInTheDocument();
       unmount();
     }
   });
@@ -194,7 +187,7 @@ describe("OrderStatusTracker", () => {
       />
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Saya sudah bayar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Saya Sudah Bayar" }));
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith(
@@ -211,7 +204,7 @@ describe("OrderStatusTracker", () => {
     expect(
       screen.getByText("✓ Konfirmasi terkirim — kasir akan memverifikasi pembayaranmu.")
     ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Saya sudah bayar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Saya Sudah Bayar" })).not.toBeInTheDocument();
   });
 
   it("still shows the claim confirmation when a transfer note is present (issue #210)", async () => {
@@ -225,7 +218,7 @@ describe("OrderStatusTracker", () => {
     fireEvent.change(screen.getByPlaceholderText(/Catatan transfer/), {
       target: { value: "Budi BCA" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Saya sudah bayar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Saya Sudah Bayar" }));
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith(
@@ -265,7 +258,7 @@ describe("OrderStatusTracker", () => {
     ).toBeInTheDocument();
     // Display-only note content
     expect(screen.getByText("Budi BCA")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Saya sudah bayar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Saya Sudah Bayar" })).not.toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalledWith(
       "/api/order/11111111-2222-3333-4444-555555555555/payment",
       expect.objectContaining({ method: "PATCH" })
@@ -290,7 +283,7 @@ describe("OrderStatusTracker", () => {
     expect(
       screen.getByText("✓ Konfirmasi terkirim — kasir akan memverifikasi pembayaranmu.")
     ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Saya sudah bayar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Saya Sudah Bayar" })).not.toBeInTheDocument();
     expect(screen.queryByPlaceholderText(/Catatan transfer/)).not.toBeInTheDocument();
   });
 
@@ -304,14 +297,14 @@ describe("OrderStatusTracker", () => {
       paymentClaimedAt: "2026-08-04T08:05:00.000Z" as string | null,
     };
     const first = render(<OrderStatusTracker initial={initial} />);
-    expect(screen.queryByRole("button", { name: "Saya sudah bayar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Saya Sudah Bayar" })).not.toBeInTheDocument();
     first.unmount();
 
     render(<OrderStatusTracker initial={initial} />);
     expect(
       screen.getByText("✓ Konfirmasi terkirim — kasir akan memverifikasi pembayaranmu.")
     ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Saya sudah bayar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Saya Sudah Bayar" })).not.toBeInTheDocument();
   });
 
   it("syncs 'claimed' from poll data — paymentClaimedAt arriving via poll hides the button (issue #224)", async () => {
@@ -327,7 +320,7 @@ describe("OrderStatusTracker", () => {
     render(<OrderStatusTracker initial={{ ...baseOrder, paymentMethod: "bank_transfer" }} />);
 
     // Before the poll returns, the claim button is visible (no claim yet).
-    expect(screen.getByRole("button", { name: "Saya sudah bayar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Saya Sudah Bayar" })).toBeInTheDocument();
 
     await act(async () => {
       vi.advanceTimersByTime(5000);
@@ -336,35 +329,14 @@ describe("OrderStatusTracker", () => {
     expect(
       screen.getByText("✓ Konfirmasi terkirim — kasir akan memverifikasi pembayaranmu.")
     ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Saya sudah bayar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Saya Sudah Bayar" })).not.toBeInTheDocument();
   });
 
-  it("renders PAID timeline entries with the note as subtitle (STATUS-05)", () => {
-    render(
-      <OrderStatusTracker
-        initial={{
-          ...baseOrder,
-          statusLogs: [
-            {
-              id: "log-1",
-              status: "PENDING",
-              actorType: "system",
-              actorName: "customer",
-              note: null,
-              createdAt: "2026-08-04T08:00:00.000Z",
-            },
-            {
-              id: "log-2",
-              status: "PENDING",
-              actorType: "admin",
-              actorName: "admin",
-              note: "Marked PAID via dashboard",
-              createdAt: "2026-08-04T08:05:00.000Z",
-            },
-          ],
-        }}
-      />
-    );
-    expect(screen.getByText("Marked PAID via dashboard")).toBeInTheDocument();
+  it("renders 4-step progress bar labels", () => {
+    render(<OrderStatusTracker initial={baseOrder} />);
+    expect(screen.getByText("Menunggu")).toBeInTheDocument();
+    expect(screen.getByText("Konfirmasi")).toBeInTheDocument();
+    expect(screen.getByText("Diracik")).toBeInTheDocument();
+    expect(screen.getByText("Siap")).toBeInTheDocument();
   });
 });

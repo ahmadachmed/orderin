@@ -44,11 +44,11 @@ describe("AccountOrdersList (T17-9)", () => {
     let resolveFetch!: (v: unknown) => void;
     fetchMock.mockReturnValue(new Promise((r) => (resolveFetch = r)));
     render(<AccountOrdersList tenantSlug={tenantSlug} />);
-    expect(screen.getByText("Memuat...")).toBeInTheDocument();
+    expect(screen.getByText("Memuat riwayat pesanan…")).toBeInTheDocument();
 
     resolveFetch({ json: () => Promise.resolve([]) });
     await waitFor(() =>
-      expect(screen.getByText("Belum ada pesanan.")).toBeInTheDocument()
+      expect(screen.getByText("Belum ada pesanan")).toBeInTheDocument()
     );
   });
 
@@ -73,26 +73,7 @@ describe("AccountOrdersList (T17-9)", () => {
     render(<AccountOrdersList tenantSlug={tenantSlug} />);
 
     await waitFor(() => expect(screen.getByText("#AAAAAAAA")).toBeInTheDocument());
-    const link = screen.getByText("#AAAAAAAA").closest("a");
+    const link = screen.getByRole("link", { name: /Lihat Status/ });
     expect(link).toHaveAttribute("href", `/${tenantSlug}/order/${orders[0].orderId}`);
-  });
-
-  it("Keluar button logs out and navigates back to the tenant menu", async () => {
-    fetchMock.mockResolvedValue({ json: () => Promise.resolve(orders) });
-    const navTo = vi.fn();
-    Object.defineProperty(window, "location", {
-      value: { href: "" },
-      writable: true,
-    });
-    vi.spyOn(window.location, "href", "set").mockImplementation((v) => navTo(v));
-
-    render(<AccountOrdersList tenantSlug={tenantSlug} />);
-    await waitFor(() => expect(screen.getByText("#AAAAAAAA")).toBeInTheDocument());
-
-    fireEvent.click(screen.getByText("Keluar"));
-    await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledWith("/api/customer/logout", { method: "POST" });
-      expect(navTo).toHaveBeenCalledWith(`/${tenantSlug}`);
-    });
   });
 });

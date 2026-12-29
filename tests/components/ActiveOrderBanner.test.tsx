@@ -79,7 +79,7 @@ describe("ActiveOrderBanner", () => {
     render(<ActiveOrderBanner tenantSlug="kopi-senja" />);
 
     const banner = await screen.findByRole("link", {
-      name: /Lanjutkan pesanan Andi/,
+      name: /Pesanan aktif: Andi/,
     });
     expect(banner).toHaveAttribute(
       "href",
@@ -105,7 +105,7 @@ describe("ActiveOrderBanner", () => {
     render(<ActiveOrderBanner tenantSlug="kopi-senja" />);
 
     await vi.waitFor(() => {
-      expect(screen.queryByRole("link", { name: /Lanjutkan pesanan/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: /Pesanan aktif:/ })).not.toBeInTheDocument();
     });
   });
 
@@ -119,7 +119,7 @@ describe("ActiveOrderBanner", () => {
     render(<ActiveOrderBanner tenantSlug="kopi-senja" />);
 
     const banner = await screen.findByRole("link", {
-      name: /Lanjutkan pesanan Andi/,
+      name: /Pesanan aktif: Andi/,
     });
     expect(banner).toHaveAttribute(
       "href",
@@ -142,7 +142,7 @@ describe("ActiveOrderBanner", () => {
     render(<ActiveOrderBanner tenantSlug="kopi-senja" />);
 
     const banner = await screen.findByRole("link", {
-      name: /Lanjutkan pesanan Budi/,
+      name: /Pesanan aktif: Budi/,
     });
     expect(banner).toHaveAttribute(
       "href",
