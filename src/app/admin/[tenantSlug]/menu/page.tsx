@@ -19,9 +19,14 @@ interface FormState {
   id?: string;
   name: string;
   description: string;
+  category: string;
+  imageUrl: string;
   price: string;
   prepTimeSeconds: string;
   isAvailable: boolean;
+  isRecommended: boolean;
+  hasSizeOptions: boolean;
+  hasSugarOptions: boolean;
   sortOrder: string;
 }
 
@@ -42,9 +47,14 @@ function toErrorState(err: unknown, fallback: string): ErrorState {
 const EMPTY: FormState = {
   name: "",
   description: "",
+  category: "",
+  imageUrl: "",
   price: "",
   prepTimeSeconds: "120",
   isAvailable: true,
+  isRecommended: false,
+  hasSizeOptions: false,
+  hasSugarOptions: false,
   sortOrder: "0",
 };
 
@@ -92,9 +102,14 @@ export default function AdminMenuPage() {
       id: item.id,
       name: item.name,
       description: item.description ?? "",
+      category: item.category ?? "",
+      imageUrl: item.imageUrl ?? "",
       price: String(item.price),
       prepTimeSeconds: String(item.prepTimeSeconds),
       isAvailable: item.isAvailable,
+      isRecommended: Boolean(item.isRecommended),
+      hasSizeOptions: Boolean(item.hasSizeOptions),
+      hasSugarOptions: Boolean(item.hasSugarOptions),
       sortOrder: String(item.sortOrder),
     });
     setEditing(true);
@@ -109,9 +124,14 @@ export default function AdminMenuPage() {
       const payload = {
         name: form.name.trim(),
         description: form.description.trim() || undefined,
+        category: form.category.trim() || undefined,
+        imageUrl: form.imageUrl.trim() || undefined,
         price: parseFloat(form.price),
         prepTimeSeconds: parseInt(form.prepTimeSeconds, 10) || 120,
         isAvailable: form.isAvailable,
+        isRecommended: form.isRecommended,
+        hasSizeOptions: form.hasSizeOptions,
+        hasSugarOptions: form.hasSugarOptions,
         sortOrder: parseInt(form.sortOrder, 10) || 0,
       };
       if (editing && form.id) {
@@ -267,6 +287,57 @@ export default function AdminMenuPage() {
                   className="h-4 w-4"
                 />
                 Tersedia
+              </label>
+              <label className="block text-sm font-medium text-foreground">
+                Kategori (opsional)
+                <input
+                  value={form.category}
+                  onChange={(e) => setForm({ ...form, category: e.target.value })}
+                  placeholder="Kopi, Non-Kopi, Pastry"
+                  className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-ring focus:outline-none"
+                />
+              </label>
+              <label className="block text-sm font-medium text-foreground sm:col-span-2">
+                URL Gambar (opsional)
+                <input
+                  value={form.imageUrl}
+                  onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+                  placeholder="https://..."
+                  className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-ring focus:outline-none"
+                />
+              </label>
+              <label className="flex items-center gap-2 text-sm font-medium text-foreground">
+                <input
+                  type="checkbox"
+                  checked={form.isRecommended}
+                  onChange={(e) =>
+                    setForm({ ...form, isRecommended: e.target.checked })
+                  }
+                  className="h-4 w-4"
+                />
+                Barista&apos;s Choice
+              </label>
+              <label className="flex items-center gap-2 text-sm font-medium text-foreground">
+                <input
+                  type="checkbox"
+                  checked={form.hasSizeOptions}
+                  onChange={(e) =>
+                    setForm({ ...form, hasSizeOptions: e.target.checked })
+                  }
+                  className="h-4 w-4"
+                />
+                Opsi Ukuran Cup (S/M/L)
+              </label>
+              <label className="flex items-center gap-2 text-sm font-medium text-foreground">
+                <input
+                  type="checkbox"
+                  checked={form.hasSugarOptions}
+                  onChange={(e) =>
+                    setForm({ ...form, hasSugarOptions: e.target.checked })
+                  }
+                  className="h-4 w-4"
+                />
+                Opsi Level Gula
               </label>
             </div>
             <div className="mt-3 flex gap-2">

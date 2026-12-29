@@ -17,6 +17,12 @@ model Tenant {
   address         String?
   phone           String?
   logoUrl         String?
+  tagline         String?
+  heroImageUrl    String?
+  promoText       String?
+  promoCtaText    String?
+  instagramHandle String?
+  mapsUrl         String?
   isOpen          Boolean  @default(true)
   isOpenOverrideUntil DateTime? // time-boxed toggle override — expires at next schedule boundary (#207)
   openTime        String   @default("07:00") // HH:mm UTC
@@ -43,6 +49,7 @@ model Tenant {
   sprints   Sprint[]
   customers Customer[]
   payments  Payment[] // Monetisation Phase 3 / T13 — billing payments (issue #257)
+  reviews   MenuReview[]
 }
 
 model TenantAdmin {
@@ -67,11 +74,15 @@ model MenuItem {
   imageUrl        String?
   prepTimeSeconds Int      @default(120) // estimated prep time per item
   isAvailable     Boolean  @default(true)
+  isRecommended   Boolean  @default(false)
+  hasSizeOptions  Boolean  @default(false)
+  hasSugarOptions Boolean  @default(false)
   sortOrder       Int      @default(0)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
   orderItems OrderItem[]
+  reviews    MenuReview[]
 
   @@index([tenantId])
 }
@@ -99,6 +110,7 @@ model Order {
 
   items      OrderItem[]
   statusLogs OrderStatusLog[]
+  reviews    MenuReview[]
   sprint     Sprint?   @relation(fields: [sprintId], references: [id])
 
   @@index([tenantId, status, createdAt])
@@ -115,8 +127,26 @@ model OrderItem {
   menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
   quantity   Int      @default(1)
   unitPrice  Decimal  @db.Decimal(10, 2)
+  options    Json?    // { size?: "Small"|"Medium"|"Large", sugar?: "Normal"|"Less Sugar"|"No Sugar" }
+
+  @@index([orderId])
+}
+
+model MenuReview {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @db.Uuid
+  tenant     Tenant   @relation(fields: [tenantId], references: [id])
+  orderId    String   @db.Uuid
+  order      Order    @relation(fields: [orderId], references: [id])
+  menuItemId String   @db.Uuid
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
+  rating     Int
+  comment    String?
+  createdAt  DateTime @default(now())
 
   @@unique([orderId, menuItemId])
+  @@index([menuItemId])
+  @@index([tenantId])
 }
 
 model OrderStatusLog {

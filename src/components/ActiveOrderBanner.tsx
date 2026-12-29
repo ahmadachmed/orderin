@@ -80,9 +80,17 @@ export default function ActiveOrderBanner({ tenantSlug }: { tenantSlug: string }
   return (
     <Link
       href={`/${active.slug}/order/${active.orderId}`}
-      className="mb-4 block rounded-xl border border-primary/20 bg-primary/10 p-3 text-primary"
+      className="flex items-center justify-between gap-3 rounded-2xl border border-[#91C668]/35 bg-[#19201D] px-3.5 py-2.5 text-xs text-[#F7F7F5] shadow-md transition-colors hover:border-[#91C668]"
     >
-      📋 Lanjutkan pesanan {active.customerName} →
+      <span className="flex items-center gap-2 truncate">
+        <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#91C668]" />
+        <span className="truncate font-semibold">
+          Pesanan aktif: <span className="text-[#91C668]">{active.customerName}</span>
+        </span>
+      </span>
+      <span className="shrink-0 rounded-full bg-[#91C668] px-2.5 py-1 text-[11px] font-extrabold text-[#0E1311]">
+        Lihat →
+      </span>
     </Link>
   );
 }

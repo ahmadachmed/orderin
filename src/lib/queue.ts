@@ -97,9 +97,12 @@ export function isQueueFull(activeCount: number, maxQueueSize: number): boolean 
   return activeCount >= maxQueueSize;
 }
 
-/** Fold the tenant's prep buffer (minutes) into an ETA (seconds). */
+/** Upper bound on customer-facing serve ETA (45 minutes = 2700s). */
+export const MAX_ETA_SECONDS = 45 * 60;
+
+/** Fold the tenant's prep buffer (minutes) into an ETA (seconds), capped at MAX_ETA_SECONDS. */
 export function withBuffer(etaSeconds: number, prepTimeBufferMinutes: number): number {
-  return etaSeconds + prepTimeBufferMinutes * 60;
+  return Math.min(etaSeconds + prepTimeBufferMinutes * 60, MAX_ETA_SECONDS);
 }
 
 type QueueOrderRow = {

@@ -42,6 +42,12 @@ interface FormState {
   isOpen: boolean;
   prepTimeBuffer: string;
   maxQueueSize: string;
+  tagline: string;
+  heroImageUrl: string;
+  promoText: string;
+  promoCtaText: string;
+  instagramHandle: string;
+  mapsUrl: string;
 }
 
 /** Client-side validation mirroring PATCH /api/admin/settings. Returns error message or null. */
@@ -85,6 +91,12 @@ export default function AdminSettingsPage() {
     isOpen: true,
     prepTimeBuffer: "0",
     maxQueueSize: "20",
+    tagline: "",
+    heroImageUrl: "",
+    promoText: "",
+    promoCtaText: "",
+    instagramHandle: "",
+    mapsUrl: "",
   });
   const [loaded, setLoaded] = useState(false);
   // Monetisation Phase 0 / T5 — plan status display (read-only, issue #229).
@@ -120,6 +132,12 @@ export default function AdminSettingsPage() {
         isOpen: s.isOpen ?? true,
         prepTimeBuffer: String(s.prepTimeBuffer ?? 0),
         maxQueueSize: String(s.maxQueueSize ?? 20),
+        tagline: s.tagline ?? "",
+        heroImageUrl: s.heroImageUrl ?? "",
+        promoText: s.promoText ?? "",
+        promoCtaText: s.promoCtaText ?? "",
+        instagramHandle: s.instagramHandle ?? "",
+        mapsUrl: s.mapsUrl ?? "",
       });
       // T5 — read-only plan + contactEmail for badge display (issue #229)
       setPlan(s.plan);
@@ -204,6 +222,12 @@ export default function AdminSettingsPage() {
           : {}),
         prepTimeBuffer: Math.floor(Number(form.prepTimeBuffer)),
         maxQueueSize: Math.floor(Number(form.maxQueueSize)),
+        tagline: form.tagline.trim() || null,
+        heroImageUrl: form.heroImageUrl.trim() || null,
+        promoText: form.promoText.trim() || null,
+        promoCtaText: form.promoCtaText.trim() || null,
+        instagramHandle: form.instagramHandle.trim() || null,
+        mapsUrl: form.mapsUrl.trim() || null,
       });
       setSaved(true);
     } catch (err) {
@@ -467,6 +491,70 @@ export default function AdminSettingsPage() {
                   />
                   <p className="mt-1 text-xs text-muted-foreground">1-1000 order.</p>
                 </div>
+              </div>
+            </section>
+
+            {/* Beranda & Promo Kedai */}
+            <section className="rounded-xl border border-border bg-card p-4 shadow-sm">
+              <h2 className="text-sm font-semibold text-foreground">Beranda &amp; Promo Kedai</h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Tampil di halaman beranda kedai dan banner promo pelanggan.
+              </p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <label className="block text-xs font-medium text-muted-foreground sm:col-span-2">
+                  Tagline Kedai
+                  <input
+                    value={form.tagline}
+                    onChange={(e) => set("tagline", e.target.value)}
+                    placeholder="Seduhan arabika harian untuk menemani aktivitasmu."
+                    className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none"
+                  />
+                </label>
+                <label className="block text-xs font-medium text-muted-foreground sm:col-span-2">
+                  URL Gambar Hero Beranda (opsional)
+                  <input
+                    value={form.heroImageUrl}
+                    onChange={(e) => set("heroImageUrl", e.target.value)}
+                    placeholder="https://..."
+                    className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none"
+                  />
+                </label>
+                <label className="block text-xs font-medium text-muted-foreground sm:col-span-2">
+                  Teks Promo / Pengumuman Kedai
+                  <input
+                    value={form.promoText}
+                    onChange={(e) => set("promoText", e.target.value)}
+                    placeholder="Gratis upgrade Oat Milk setiap Jumat pagi!"
+                    className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none"
+                  />
+                </label>
+                <label className="block text-xs font-medium text-muted-foreground">
+                  Teks Tombol Promo
+                  <input
+                    value={form.promoCtaText}
+                    onChange={(e) => set("promoCtaText", e.target.value)}
+                    placeholder="Pesan Promo"
+                    className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none"
+                  />
+                </label>
+                <label className="block text-xs font-medium text-muted-foreground">
+                  Instagram Handle
+                  <input
+                    value={form.instagramHandle}
+                    onChange={(e) => set("instagramHandle", e.target.value)}
+                    placeholder="@kopisenja.id"
+                    className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none"
+                  />
+                </label>
+                <label className="block text-xs font-medium text-muted-foreground sm:col-span-2">
+                  Link Google Maps (opsional)
+                  <input
+                    value={form.mapsUrl}
+                    onChange={(e) => set("mapsUrl", e.target.value)}
+                    placeholder="https://maps.google.com/..."
+                    className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none"
+                  />
+                </label>
               </div>
             </section>
 

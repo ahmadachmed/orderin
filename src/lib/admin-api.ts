@@ -108,9 +108,14 @@ export async function fetchMenu(): Promise<MenuItem[]> {
 export async function createMenuItem(item: {
   name: string;
   description?: string;
+  category?: string;
+  imageUrl?: string;
   price: number;
   prepTimeSeconds: number;
   isAvailable?: boolean;
+  isRecommended?: boolean;
+  hasSizeOptions?: boolean;
+  hasSugarOptions?: boolean;
   sortOrder?: number;
 }): Promise<MenuItem> {
   return req("/api/admin/menu", {
@@ -124,9 +129,14 @@ export async function updateMenuItem(
   patch: Partial<{
     name: string;
     description: string;
+    category: string;
+    imageUrl: string;
     price: number;
     prepTimeSeconds: number;
     isAvailable: boolean;
+    isRecommended: boolean;
+    hasSizeOptions: boolean;
+    hasSugarOptions: boolean;
     sortOrder: number;
   }>,
 ): Promise<MenuItem> {

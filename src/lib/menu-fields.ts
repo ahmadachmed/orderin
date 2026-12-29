@@ -42,11 +42,25 @@ export function parseMenuFields(body: Record<string, unknown>) {
     }
     data.prepTimeSeconds = prep;
   }
+  if (body.category !== undefined) {
+    if (body.category !== null && typeof body.category !== "string") {
+      throw new HttpError(400, "category must be a string or null");
+    }
+    data.category = body.category ? body.category.trim() || null : null;
+  }
   if (body.isAvailable !== undefined) {
     if (typeof body.isAvailable !== "boolean") {
       throw new HttpError(400, "isAvailable must be a boolean");
     }
     data.isAvailable = body.isAvailable;
+  }
+  for (const flag of ["isRecommended", "hasSizeOptions", "hasSugarOptions"] as const) {
+    if (body[flag] !== undefined) {
+      if (typeof body[flag] !== "boolean") {
+        throw new HttpError(400, `${flag} must be a boolean`);
+      }
+      data[flag] = body[flag];
+    }
   }
   if (body.sortOrder !== undefined) {
     const sort = Math.floor(Number(body.sortOrder));

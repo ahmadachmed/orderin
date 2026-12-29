@@ -1,36 +1,22 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, History } from "lucide-react";
+import { Clock, MapPin, AtSign } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { fetchQueue, etaForNewOrder, withBuffer } from "@/lib/queue";
 import { formatOperatingHours } from "@/lib/time";
 import { effectiveOpen } from "@/lib/open";
 import { getCustomerSession } from "@/lib/customer-auth";
+import { formatRupiah } from "@/lib/format";
 import { can } from "@/lib/plan";
-import { MenuItemView } from "@/types";
-import QueueIndicator from "@/components/QueueIndicator";
-import OrderForm from "@/components/OrderForm";
-import ActiveOrderBanner from "@/components/ActiveOrderBanner";
-import OrderLookupForm from "@/components/OrderLookupForm";
+import HomeHistoryLink from "@/components/HomeHistoryLink";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Shop menu page — /[tenantSlug] (PLAN §3.2 / issue #111).
- * Server-rendered: tenant + available items + queue estimate. OrderForm
- * (client) handles the cart and submits via POST /api/order (T2).
- *
- * P2 restyle (§3.2): sticky glass top bar (tenant name + Buka/Tutup status +
- * history icon), queue indicator above menu, MenuList cards + cart bottom
- * bar live inside OrderForm (T11). Layout shell keeps the pre-restyle
- * `bg-neutral-50` wrapper (shared with T15/T16 pages) — this page paints
- * its own `bg-background` over it (kanon is dark-first).
- *
- * Queue estimate: FIFO queue sum via lib/queue.ts (issue #6 / PLAN §4) —
- * Σ (prep_time × qty) of active orders + tenant buffer. This is the wait a
- * NEW order would face (own prep is added server-side at POST time).
+ * Beranda Kedai — /[tenantSlug]
+ * Storefront home screen before entering the Menu & Order hub (/[tenantSlug]/order).
  */
-export default async function ShopMenuPage({
+export default async function ShopHomePage({
   params,
 }: {
   params: Promise<{ tenantSlug: string }>;
@@ -39,131 +25,166 @@ export default async function ShopMenuPage({
   const tenant = await prisma.tenant.findUnique({ where: { slug: tenantSlug } });
   if (!tenant) notFound();
 
-  const itemsPromise = prisma.menuItem.findMany({
-    where: { tenantId: tenant.id, isAvailable: true },
-    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-  });
+  const [featuredItem, queue, customerSession] = await Promise.all([
+    prisma.menuItem.findFirst({
+      where: { tenantId: tenant.id, isAvailable: true },
+      orderBy: [{ isRecommended: "desc" }, { sortOrder: "asc" }, { name: "asc" }],
+      select: { id: true, name: true, price: true, imageUrl: true },
+    }),
+    fetchQueue(prisma, tenant.id),
+    getCustomerSession(),
+  ]);
+  const isLoggedIn = Boolean(customerSession && customerSession.tenantSlug === tenant.slug);
 
-  // Queue estimate for a new order: everything currently in the FIFO queue
-  // (PENDING/CONFIRMED/BREWING) + tenant buffer (PLAN §4, issue #6).
-  const queuePromise = fetchQueue(prisma, tenant.id);
-
-  // Menu + queue are independent of each other — fetch in parallel (they only
-  // depend on tenant.id above). Cuts one DB roundtrip; matters when the
-  // function region is far from the DB (see perf/sin1-region).
-  const [items, queue] = await Promise.all([itemsPromise, queuePromise]);
   const queueSeconds = withBuffer(etaForNewOrder(queue, 0), tenant.prepTimeBuffer);
-
-  const menuItems: MenuItemView[] = items.map((it) => ({
-    id: it.id,
-    name: it.name,
-    description: it.description,
-    category: it.category ?? undefined,
-    price: Number(it.price),
-    imageUrl: it.imageUrl,
-    prepTimeSeconds: it.prepTimeSeconds,
-    sortOrder: it.sortOrder,
-  }));
-
-  // #207 v2: schedule is authoritative; the Buka/Tutup toggle is a time-boxed
-  // override (isOpenOverrideUntil). effectiveOpen() = override while active,
-  // else operating-hours check. (PR #208's toggle-authoritative model was
-  // superseded — see issue #207.)
+  const queueMinutes = Math.max(1, Math.round(queueSeconds / 60));
   const open = effectiveOpen(tenant);
-  // Hide the "Lacak Pesanan" button when the customer is logged in — they
-  // can access orders via history /account/orders instead (issue #231).
-  // Same session probe used by OrderForm's /api/customer/me, but called
-  // server-side here since this is a server component (no self-fetch).
-  const session = await getCustomerSession();
-  const isLoggedIn = Boolean(session);
-  // T25-5: operating hours in the tenant's timezone (default Asia/Jakarta
-  // when unset), with the "besok" marker when the range wraps past midnight.
   const timezone = tenant.timezone || "Asia/Jakarta";
   const { openDisplay, closeDisplay, isOvernight } = formatOperatingHours(
     tenant.openTime,
     tenant.closeTime,
-    timezone,
+    timezone
   );
   const hoursLabel = `Buka ${openDisplay}–${closeDisplay}${isOvernight ? " besok" : ""}`;
-  // #207 v2: hours are display-only; the closed message reflects the effective
-  // state (schedule or active override), not a specific reopen time.
-  const closedMessage = "Kedai sedang tutup — pesanan belum bisa diterima.";
+  const initials = tenant.name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
 
   return (
-    // -mx-4/-mt-4 cancel the shared layout's px-4 pt-4 so the dark page bg +
-    // full-bleed sticky top bar span the whole column (kanon menu.html).
-    <main className="-mx-4 -mt-4 min-h-screen bg-background pb-40">
-      {/* Top bar — kanon menu.html: sticky glass, name + status + history */}
-      <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-md items-center justify-between gap-3 px-4">
-          <div className="flex min-w-0 items-center gap-2">
-            <Link
-              href="/"
-              aria-label="Kembali ke beranda"
-              className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Link>
-            <h1 className="truncate text-lg font-bold tracking-tight text-foreground">
-              {tenant.name}
-            </h1>
-          </div>
-          <div className="flex shrink-0 items-center gap-3">
-            <span
-              className={
-                open
-                  ? "rounded-lg border border-success/20 bg-success/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-widest text-success"
-                  : "rounded-lg border border-border bg-muted px-2 py-0.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground"
-              }
-            >
-              {open ? "Buka" : "Tutup"}
-            </span>
-            {/* T25 ITEM 1 (issue #167): manual order lookup entry point.
-                Hidden for logged-in customers — they access orders via
-                /account/orders instead (issue #231). */}
-            {!isLoggedIn ? <OrderLookupForm tenantSlug={tenantSlug} /> : null}
-            <Link
-              href={`/${tenant.slug}/account/orders`}
-              aria-label="Riwayat pesanan"
-              className="text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <History className="h-5 w-5" />
-            </Link>
-          </div>
+    <main className="flex min-h-screen flex-col justify-between gap-3.5 bg-[#0E1311] px-3.5 pb-6 pt-3.5 text-[#F7F7F5]">
+      {/* Hero Yellow Card */}
+      <section className="relative flex flex-1 flex-col items-center justify-between overflow-hidden rounded-[30px] bg-[#FAD049] px-4 pb-4 pt-5 text-[#0E1311]">
+        <div className="relative z-10 flex items-center gap-2 rounded-full border border-white/20 bg-[#0E1311]/55 px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-sm backdrop-blur-md">
+          <span
+            className={`h-2 w-2 rounded-full ${open ? "bg-[#91C668]" : "bg-rose-400"}`}
+          />
+          <span>{tenant.name}</span>
+          <span className="opacity-60">·</span>
+          <span>{open ? hoursLabel : "Sedang Tutup"}</span>
         </div>
-        {/* T25-5: operating hours under the header row (timezone-local, "besok" when overnight) */}
-        <div className="mx-auto max-w-md px-4 pb-1.5">
-          <p className="text-[11px] text-muted-foreground">{hoursLabel}</p>
-        </div>
-      </header>
 
-      <div className="mx-auto max-w-md space-y-4 px-4 pt-4">
-        {tenant.address ? (
-          <p className="text-xs text-muted-foreground">{tenant.address}</p>
+        <div className="relative z-10 mt-3 text-center leading-[1.04]">
+          <p className="text-xl font-medium tracking-tight text-[#5E4A11]">
+            {tenant.tagline ? "Selamat datang di" : "your Coffee"}
+          </p>
+          <h1 className="font-display mt-0.5 line-clamp-2 text-5xl font-bold leading-tight tracking-tight text-[#131815]">
+            {tenant.tagline || "your way"}
+          </h1>
+        </div>
+
+        {/* Hero visual */}
+        <div className="my-3 flex flex-1 items-center justify-center">
+          {tenant.heroImageUrl || featuredItem?.imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={(tenant.heroImageUrl || featuredItem?.imageUrl)!}
+              alt={tenant.name}
+              className="h-52 w-52 rounded-3xl object-cover shadow-xl"
+            />
+          ) : (
+            <div className="flex h-44 w-44 items-center justify-center rounded-full bg-[#0E1311]/10 text-6xl font-black text-[#131815]/80">
+              {initials || "☕"}
+            </div>
+          )}
+        </div>
+
+        {/* Featured Item Frosted Pill */}
+        {featuredItem ? (
+          <Link
+            href={`/${tenant.slug}/order?item=${featuredItem.id}`}
+            className="relative z-10 flex w-full items-center justify-between gap-2 rounded-full bg-[#0E1311]/65 py-1.5 pl-4 pr-1.5 text-white backdrop-blur-md transition-transform active:scale-[0.99]"
+          >
+            <span className="truncate text-xs font-semibold">{featuredItem.name}</span>
+            <span className="flex shrink-0 items-center gap-2.5">
+              <span className="text-sm font-extrabold tabular-nums">
+                {formatRupiah(Number(featuredItem.price))}
+              </span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0E1311] text-base font-bold text-white">
+                +
+              </span>
+            </span>
+          </Link>
         ) : null}
+      </section>
 
-        <ActiveOrderBanner tenantSlug={tenantSlug} />
+      {/* Storefront Info Strip */}
+      <section className="grid grid-cols-2 gap-2 text-xs">
+        <div className="flex items-center gap-2 rounded-2xl border border-[#2A3530] bg-[#19201D] px-3 py-2.5">
+          <Clock className="h-4 w-4 shrink-0 text-[#91C668]" />
+          <div className="min-w-0">
+            <p className="text-[10px] text-[#8E9B94]">Antrean</p>
+            <p className="truncate font-bold text-[#F7F7F5]">
+              {open ? `± ${queueMinutes} mnt (${queue.length} aktif)` : "Tutup"}
+            </p>
+          </div>
+        </div>
+        {tenant.mapsUrl ? (
+          <a
+            href={tenant.mapsUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-2 rounded-2xl border border-[#2A3530] bg-[#19201D] px-3 py-2.5 transition-colors hover:border-[#91C668]"
+          >
+            <MapPin className="h-4 w-4 shrink-0 text-[#FAD049]" />
+            <div className="min-w-0">
+              <p className="text-[10px] text-[#8E9B94]">Lokasi</p>
+              <p className="truncate font-bold text-[#F7F7F5]">
+                {tenant.address || "Buka Maps ↗"}
+              </p>
+            </div>
+          </a>
+        ) : (
+          <div className="flex items-center gap-2 rounded-2xl border border-[#2A3530] bg-[#19201D] px-3 py-2.5">
+            {tenant.instagramHandle ? (
+              <>
+                <AtSign className="h-4 w-4 shrink-0 text-[#F4C8CE]" />
+                <div className="min-w-0">
+                  <p className="text-[10px] text-[#8E9B94]">Instagram</p>
+                  <p className="truncate font-bold text-[#F7F7F5]">{tenant.instagramHandle}</p>
+                </div>
+              </>
+            ) : (
+              <>
+                <MapPin className="h-4 w-4 shrink-0 text-[#FAD049]" />
+                <div className="min-w-0">
+                  <p className="text-[10px] text-[#8E9B94]">Alamat</p>
+                  <p className="truncate font-bold text-[#F7F7F5]">
+                    {tenant.address || "Takeaway Counter"}
+                  </p>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </section>
 
-        {/* Queue estimate above the menu (PLAN §3.2) */}
-        <QueueIndicator queueSeconds={queueSeconds} isOpen={open} />
-
-        <OrderForm
-          tenantSlug={tenant.slug}
-          items={menuItems}
-          isOpen={open}
-          closedMessage={closedMessage}
-        />
-
-        {/* T10 (issue #229): "Powered by HeadwayBrew" badge — shown only on
-            FREE plan shopfronts. PRO tenants have showBadge=false in
-            PLAN_FEATURES (lib/plan.ts). This is the distribution channel:
-            every FREE order page carries the badge. */}
+      {/* Main CTA & Secondary Links */}
+      <div className="flex flex-col gap-2.5">
+        <Link
+          href={`/${tenant.slug}/order`}
+          className="flex w-full items-center justify-center rounded-full bg-white py-3.5 text-sm font-extrabold text-[#0E1311] transition-transform active:scale-[0.98]"
+        >
+          Pesan Sekarang
+        </Link>
+        <div className="flex items-center justify-center gap-3 text-xs text-[#8E9B94]">
+          <HomeHistoryLink tenantSlug={tenant.slug} isLoggedIn={isLoggedIn} />
+          {!isLoggedIn && (
+            <>
+              <span>·</span>
+              <Link
+                href={`/${tenant.slug}/login`}
+                className="font-semibold text-[#F7F7F5] hover:underline"
+              >
+                Masuk Akun
+              </Link>
+            </>
+          )}
+        </div>
         {can(tenant.plan, "showBadge") && (
-          <p className="pt-2 text-center text-[11px] text-muted-foreground/60">
-            Powered by{" "}
-            <span className="font-medium text-muted-foreground">
-              HeadwayBrew
-            </span>
+          <p className="text-center text-[10px] text-[#8E9B94]/70">
+            Powered by <span className="font-semibold text-[#8E9B94]">HeadwayBrew</span>
           </p>
         )}
       </div>

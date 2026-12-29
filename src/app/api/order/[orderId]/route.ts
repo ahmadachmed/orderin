@@ -95,9 +95,11 @@ export async function GET(
     createdAt: order.createdAt,
     customerName: order.customerName,
     items: order.items.map((oi) => ({
+      menuItemId: oi.menuItemId,
       name: oi.menuItem.name,
       quantity: oi.quantity,
       unitPrice: oi.unitPrice,
+      options: oi.options,
       prepTimeSeconds: oi.menuItem.prepTimeSeconds,
     })),
     total: order.items.reduce(

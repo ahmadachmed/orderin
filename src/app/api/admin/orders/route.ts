@@ -69,6 +69,7 @@ export async function GET() {
         name: oi.menuItem.name,
         quantity: oi.quantity,
         unitPrice: oi.unitPrice,
+        options: oi.options,
       })),
       total: o.items.reduce((acc, oi) => acc + Number(oi.unitPrice) * oi.quantity, 0),
       statusLogs: o.statusLogs.map((l) => ({
