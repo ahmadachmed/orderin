@@ -103,7 +103,7 @@ export default function RegisterPage() {
       if (!res.ok) {
         throw new Error(data.error ?? "Registration failed");
       }
-      router.push(adminDashboardPath(data.tenant.slug));
+      router.push(adminDashboardPath());
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed");

@@ -10,18 +10,14 @@ import {
 } from "lucide-react";
 import { adminLogout } from "@/lib/admin-api";
 
-interface SidebarProps {
-  tenantSlug: string;
-}
-
 const NAV_ITEMS = [
-  { href: (slug: string) => `/admin/${slug}`, label: "Dasbor", icon: LayoutDashboard },
-  { href: (slug: string) => `/admin/${slug}/menu`, label: "Menu", icon: UtensilsCrossed },
-  { href: (slug: string) => `/admin/${slug}/sprints`, label: "Riwayat", icon: History },
-  { href: (slug: string) => `/admin/${slug}/settings`, label: "Pengaturan", icon: Settings },
+  { href: "/admin", label: "Dasbor", icon: LayoutDashboard },
+  { href: "/admin/menu", label: "Menu", icon: UtensilsCrossed },
+  { href: "/admin/sprints", label: "Riwayat", icon: History },
+  { href: "/admin/settings", label: "Pengaturan", icon: Settings },
 ] as const;
 
-export default function Sidebar({ tenantSlug }: SidebarProps) {
+export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -31,7 +27,7 @@ export default function Sidebar({ tenantSlug }: SidebarProps) {
     router.refresh();
   }
 
-  const dashboardHref = `/admin/${tenantSlug}`;
+  const dashboardHref = "/admin";
 
   const isActive = (href: string) =>
     pathname === href ||
@@ -51,12 +47,11 @@ export default function Sidebar({ tenantSlug }: SidebarProps) {
       <nav className="flex flex-1 flex-col gap-0.5 px-3 py-2" aria-label="Navigasi admin">
         <p className="px-3 pb-1.5 text-[11px] font-medium text-zinc-400">Workspace</p>
         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-          const target = href(tenantSlug);
-          const active = isActive(target);
+          const active = isActive(href);
           return (
             <a
-              key={target}
-              href={target}
+              key={href}
+              href={href}
               aria-current={active ? "page" : undefined}
               className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors ${
                 active

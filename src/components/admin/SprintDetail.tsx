@@ -6,7 +6,8 @@
 // OPEN sprints get a "Tutup Sprint" button (POST .../close, carry-over).
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   closeSprint,
   fetchSprintDetail,
@@ -116,9 +117,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 export default function SprintDetail({ sprintId }: { sprintId: string }) {
-  const params = useParams<{ tenantSlug: string }>();
   const router = useRouter();
-  const tenantSlug = params.tenantSlug;
 
   const [data, setData] = useState<SprintDetailData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -147,8 +146,8 @@ export default function SprintDetail({ sprintId }: { sprintId: string }) {
 
   // LOGIN-05: expired session → login page.
   useEffect(() => {
-    if (authError && tenantSlug) router.push(`/admin/${tenantSlug}/login`);
-  }, [authError, tenantSlug, router]);
+    if (authError) router.push("/admin/login");
+  }, [authError, router]);
 
   const groups = useMemo(() => {
     if (!data) return [];
@@ -206,12 +205,12 @@ export default function SprintDetail({ sprintId }: { sprintId: string }) {
         <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
           {error ?? "Sprint tidak ditemukan"}
         </p>
-        <a
-          href={`/admin/${tenantSlug}/sprints`}
+        <Link
+          href="/admin/sprints"
           className="mt-3 inline-block rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted"
         >
           ← Kembali ke riwayat
-        </a>
+        </Link>
       </div>
     );
   }

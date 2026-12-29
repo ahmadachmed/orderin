@@ -47,12 +47,9 @@ export default function OwnerLoginPage() {
       const ok = await probeAdminSession();
       if (cancelled) return;
       if (ok) {
-        const lastSlug = readLastSlug();
-        if (lastSlug) {
-          router.push(adminDashboardPath(lastSlug));
-          router.refresh();
-          return;
-        }
+        router.push(adminDashboardPath());
+        router.refresh();
+        return;
       }
       setProbing(false);
     })();
@@ -74,7 +71,7 @@ export default function OwnerLoginPage() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error ?? "Gagal masuk");
       writeLastSlug(data.tenant.slug);
-      router.push(adminDashboardPath(data.tenant.slug));
+      router.push(adminDashboardPath());
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal masuk");
