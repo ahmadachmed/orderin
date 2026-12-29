@@ -18,7 +18,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import AdminSettingsPage from "@/app/admin/[tenantSlug]/settings/page";
+import AdminSettingsPage from "@/app/admin/(dashboard)/settings/page";
 import { fetchSettings, updateSettings } from "@/lib/admin-api";
 import type { TenantSettings } from "@/types/admin";
 

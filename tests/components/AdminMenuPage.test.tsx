@@ -12,7 +12,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
-import AdminMenuPage from "@/app/admin/[tenantSlug]/menu/page";
+import AdminMenuPage from "@/app/admin/(dashboard)/menu/page";
 import { fetchMenu } from "@/lib/admin-api";
 
 vi.mock("next/navigation", () => ({
