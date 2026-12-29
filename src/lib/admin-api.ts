@@ -64,9 +64,9 @@ export async function adminLogout(): Promise<void> {
   await req("/api/admin/auth", { method: "DELETE" }).catch(() => undefined);
 }
 
-/** Canonical admin dashboard route for a tenant (REG-10 redirect target). */
-export function adminDashboardPath(tenantSlug: string): string {
-  return `/admin/${tenantSlug}`;
+/** Canonical admin dashboard route (slugless — session cookie scopes the tenant). */
+export function adminDashboardPath(): string {
+  return "/admin";
 }
 
 /**

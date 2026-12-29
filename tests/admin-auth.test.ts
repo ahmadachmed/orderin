@@ -69,9 +69,8 @@ describe("LOGIN-05 — DELETE /api/admin/auth logout", () => {
 });
 
 describe("REG-10 — adminDashboardPath redirect contract", () => {
-  it("builds the dashboard path from the tenant slug", () => {
-    expect(adminDashboardPath("kopi-senja")).toBe("/admin/kopi-senja");
-    expect(adminDashboardPath("a-b-c")).toBe("/admin/a-b-c");
+  it("returns the slugless /admin dashboard path", () => {
+    expect(adminDashboardPath()).toBe("/admin");
   });
 });
 

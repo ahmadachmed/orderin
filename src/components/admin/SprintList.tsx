@@ -5,7 +5,7 @@
 // to the sprint detail. OPEN = emerald badge, CLOSED = slate badge.
 
 import { useCallback, useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { fetchSprints } from "@/lib/admin-api";
 import type { SprintStatus, SprintSummary } from "@/types/admin";
 import { formatPrice } from "@/types/admin";
@@ -26,9 +26,7 @@ function formatStart(iso: string): string {
 }
 
 export default function SprintList() {
-  const params = useParams<{ tenantSlug: string }>();
   const router = useRouter();
-  const tenantSlug = params.tenantSlug;
 
   const [sprints, setSprints] = useState<SprintSummary[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -55,8 +53,8 @@ export default function SprintList() {
 
   // LOGIN-05: expired session → login page.
   useEffect(() => {
-    if (authError && tenantSlug) router.push(`/admin/${tenantSlug}/login`);
-  }, [authError, tenantSlug, router]);
+    if (authError) router.push("/admin/login");
+  }, [authError, router]);
 
   if (authError) {
     return (
@@ -95,7 +93,7 @@ export default function SprintList() {
               <tr
                 key={s.id}
                 onClick={() =>
-                  router.push(`/admin/${tenantSlug}/sprints/${s.id}`)
+                  router.push(`/admin/sprints/${s.id}`)
                 }
                 className="cursor-pointer border-b border-border last:border-0 hover:bg-muted"
               >

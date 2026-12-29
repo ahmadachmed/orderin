@@ -6,13 +6,11 @@
  */
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import AdminLayout from "@/app/admin/[tenantSlug]/layout";
-import { usePathname } from "next/navigation";
+import AdminShell from "@/components/admin/AdminShell";
 
 vi.mock("next/navigation", () => ({
-  useParams: () => ({ tenantSlug: "kopi-senja" }),
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
-  usePathname: vi.fn(() => "/admin/kopi-senja"),
+  usePathname: vi.fn(() => "/admin"),
 }));
 
 vi.mock("@/lib/admin-api", () => ({
@@ -36,12 +34,12 @@ vi.mock("@/lib/admin-api", () => ({
   updateSettings: vi.fn(),
 }));
 
-describe("AdminLayout", () => {
+describe("AdminShell", () => {
   it("renders the sidebar and page children", async () => {
     render(
-      <AdminLayout>
+      <AdminShell initialShopName="Kopi Senja">
         <p>Konten halaman</p>
-      </AdminLayout>
+      </AdminShell>
     );
 
     expect(screen.getByRole("link", { name: "Dasbor" })).toBeVisible();
@@ -54,29 +52,13 @@ describe("AdminLayout", () => {
 
   it("renders the shared header with the Buka/Tutup toggle and shop name", async () => {
     render(
-      <AdminLayout>
+      <AdminShell initialShopName="Kopi Senja">
         <p>Konten halaman</p>
-      </AdminLayout>
+      </AdminShell>
     );
 
     expect(await screen.findByText("Kopi Senja")).toBeVisible();
     expect(screen.getByRole("button", { name: "Buka Toko" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Tutup Toko" })).toBeVisible();
-  });
-
-  it("renders login standalone without sidebar or ml-64 offset", () => {
-    vi.mocked(usePathname).mockReturnValue("/admin/kopi-senja/login");
-
-    render(
-      <AdminLayout>
-        <p>Form login</p>
-      </AdminLayout>
-    );
-
-    expect(screen.queryByRole("link", { name: "Dasbor" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Keluar" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Buka Toko" })).not.toBeInTheDocument();
-    expect(screen.getByText("Form login")).toBeVisible();
-    expect(document.querySelector("main.ml-64")).toBeNull();
   });
 });
