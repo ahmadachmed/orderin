@@ -18,7 +18,7 @@ import type { Tenant } from "@/generated/prisma/client";
 // Prisma mock — tenant.findUnique returns whichever tenant the test sets.
 const prismaMock = vi.hoisted(() => ({
   tenant: { findUnique: vi.fn() },
-  menuItem: { findMany: vi.fn() },
+  menuItem: { findMany: vi.fn(), findFirst: vi.fn().mockResolvedValue(null) },
 }));
 
 vi.mock("@/lib/db", () => ({ prisma: prismaMock }));
@@ -68,6 +68,12 @@ function makeTenant(plan: Plan): Tenant {
     address: "Jl. Merdeka No. 1",
     phone: null,
     logoUrl: null,
+    tagline: null,
+    heroImageUrl: null,
+    promoText: null,
+    promoCtaText: null,
+    instagramHandle: null,
+    mapsUrl: null,
     isOpen: true,
     isOpenOverrideUntil: null,
     openTime: "07:00",

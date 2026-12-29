@@ -1,11 +1,11 @@
 /**
  * [tenantSlug] layout — public shop shell (mobile-web-first).
- * Wraps the menu page and the order status page.
+ * Unified deep-forest customer theme (#0E1311) for Beranda, Menu Hub, Status, and Account.
  */
 export default function TenantLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-muted">
-      <div className="mx-auto max-w-md px-4 pt-4">{children}</div>
+    <div className="min-h-screen bg-[#0E1311] text-[#F7F7F5]">
+      <div className="mx-auto min-h-screen max-w-md">{children}</div>
     </div>
   );
 }

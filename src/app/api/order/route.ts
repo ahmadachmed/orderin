@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
     return fail("paymentMethod must be qris, bank_transfer or cash", 400);
   }
 
-  let items: { menuItemId: string; quantity: number }[];
+  let items: { menuItemId: string; quantity: number; options?: { size?: string; sugar?: string } }[];
   try {
     items = itemsRaw.map((it) => {
       const row = it as Record<string, unknown>;
@@ -55,7 +55,16 @@ export async function POST(req: NextRequest) {
       if (!menuItemId || !Number.isFinite(quantity) || quantity < 1 || quantity > 99) {
         throw new HttpError(400, "Each item needs menuItemId (string) and quantity (1-99)");
       }
-      return { menuItemId, quantity };
+      let options: { size?: string; sugar?: string } | undefined;
+      if (row.options && typeof row.options === "object") {
+        const rawOpt = row.options as Record<string, unknown>;
+        const size = typeof rawOpt.size === "string" ? rawOpt.size.trim() : undefined;
+        const sugar = typeof rawOpt.sugar === "string" ? rawOpt.sugar.trim() : undefined;
+        if (size || sugar) {
+          options = { ...(size ? { size } : {}), ...(sugar ? { sugar } : {}) };
+        }
+      }
+      return { menuItemId, quantity, ...(options ? { options } : {}) };
     });
   } catch (e) {
     if (e instanceof HttpError) return fail(e.message, e.status);
@@ -127,17 +136,22 @@ export async function POST(req: NextRequest) {
         throw new HttpError(429, "Order queue is full — please try again in a few minutes");
       }
 
-      // ORDER-07: aggregate duplicate menuItemIds — a customer adding the same
-      // item twice should produce ONE OrderItem row with the summed quantity
-      // (e.g. "Kopi Susu x2" instead of two separate "Kopi Susu x1" rows).
-      const aggregated = new Map<string, number>();
+      // ORDER-07: aggregate duplicate menuItemIds + identical options
+      const aggregated = new Map<string, { menuItemId: string; quantity: number; options?: { size?: string; sugar?: string } }>();
       for (const item of items) {
-        aggregated.set(item.menuItemId, (aggregated.get(item.menuItemId) || 0) + item.quantity);
+        const key = `${item.menuItemId}::${item.options ? JSON.stringify(item.options) : ""}`;
+        const existing = aggregated.get(key);
+        if (existing) {
+          existing.quantity += item.quantity;
+        } else {
+          aggregated.set(key, {
+            menuItemId: item.menuItemId,
+            quantity: item.quantity,
+            ...(item.options ? { options: item.options } : {}),
+          });
+        }
       }
-      const uniqueItems: { menuItemId: string; quantity: number }[] = Array.from(
-        aggregated,
-        ([menuItemId, quantity]) => ({ menuItemId, quantity })
-      );
+      const uniqueItems = Array.from(aggregated.values());
 
       // Menu item validation can also fail (unavailable / foreign item) — it
       // runs inside the tx so its HttpError aborts the transaction and
@@ -157,6 +171,7 @@ export async function POST(req: NextRequest) {
           menuItemId: menuItem.id,
           quantity: i.quantity,
           unitPrice: menuItem.price, // snapshot price at order time
+          ...(i.options ? { options: i.options } : {}),
         };
       });
 

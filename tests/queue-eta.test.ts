@@ -11,6 +11,7 @@ import {
   etaForNewOrder,
   isQueueFull,
   withBuffer,
+  MAX_ETA_SECONDS,
 } from "../src/lib/queue";
 import { isWithinHours } from "../src/lib/time";
 
@@ -106,6 +107,10 @@ describe("withBuffer", () => {
   });
   it("zero buffer is a no-op", () => {
     expect(withBuffer(600, 0)).toBe(600);
+  });
+  it("caps ETA at MAX_ETA_SECONDS (45 minutes)", () => {
+    expect(withBuffer(3600, 15)).toBe(MAX_ETA_SECONDS);
+    expect(MAX_ETA_SECONDS).toBe(2700);
   });
 });
 

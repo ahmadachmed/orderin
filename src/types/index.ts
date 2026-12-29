@@ -24,6 +24,11 @@ export interface TenantSummary {
   closeTime: string;
 }
 
+export interface MenuItemOptions {
+  size?: "Small" | "Medium" | "Large";
+  sugar?: "Normal" | "Less Sugar" | "No Sugar";
+}
+
 /** Menu item as rendered on the shop menu page. price is a plain number (IDR). */
 export interface MenuItemView {
   id: string;
@@ -33,6 +38,11 @@ export interface MenuItemView {
   price: number;
   imageUrl: string | null;
   prepTimeSeconds: number;
+  isRecommended?: boolean;
+  hasSizeOptions?: boolean;
+  hasSugarOptions?: boolean;
+  ratingAvg?: number | null;
+  ratingCount?: number;
   sortOrder: number;
 }
 
@@ -40,6 +50,7 @@ export interface MenuItemView {
 export interface CartLine {
   menuItemId: string;
   quantity: number;
+  options?: MenuItemOptions;
 }
 
 /** Tenant payment config for the order status page. */
@@ -82,10 +93,12 @@ export interface OrderStatusView {
    *  renders only when this is present (i.e. guest + active order). */
   customerPhone: string | null;
   items: Array<{
+    menuItemId?: string;
     name: string;
     quantity: number;
     unitPrice: number;
     prepTimeSeconds: number;
+    options?: MenuItemOptions | null;
   }>;
   total: number;
   statusLogs?: StatusLogEntry[];

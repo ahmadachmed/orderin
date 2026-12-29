@@ -1,17 +1,9 @@
 "use client";
 
-// Customer register — /[tenantSlug]/register (P1P2 plan §3.5, Stitch
-// mobile/register.html). POST /api/customer/register (T17-2): nama + phone +
-// password → Customer created + HMAC session cookie (auto-login). On success
-// the customer lands on their order history.
-
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { User, Phone, Lock } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { ArrowLeft, User, Phone, Lock } from "lucide-react";
 
 export default function CustomerRegisterPage() {
   const params = useParams<{ tenantSlug: string }>();
@@ -63,87 +55,108 @@ export default function CustomerRegisterPage() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-1rem)] items-center justify-center py-8">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-xl font-extrabold tracking-tight">
-            Buat Akun
-          </CardTitle>
-          <CardDescription>
-            Dapatkan riwayat pesanan dan akses lintas perangkat.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={onSubmit} className="space-y-3">
+    <main className="flex min-h-screen flex-col bg-[#0E1311] px-4 pb-10 pt-4 text-[#F7F7F5]">
+      <header className="mb-6 flex items-center justify-between">
+        <Link
+          href={`/${tenantSlug}/login`}
+          aria-label="Kembali ke login"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-[#2A3530] bg-[#19201D] text-[#F7F7F5] transition-colors hover:bg-[#212A26]"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </Link>
+        <h1 className="font-display text-xl tracking-tight text-[#F7F7F5]">
+          Daftar Akun
+        </h1>
+        <div className="w-10" />
+      </header>
+
+      <div className="flex flex-1 items-center justify-center pb-8">
+        <div className="w-full rounded-[24px] border border-[#2A3530] bg-[#19201D] p-5">
+          <h2 className="font-display text-2xl tracking-tight text-[#F7F7F5]">
+            Buat Akun Pelanggan
+          </h2>
+          <p className="mt-1 text-xs text-[#8E9B94]">
+            Dapatkan riwayat pesanan dan checkout lebih cepat.
+          </p>
+
+          <form onSubmit={onSubmit} className="mt-5 space-y-3">
             <div className="relative">
-              <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
+              <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E9B94]" />
+              <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Nama"
-                className="h-11 rounded-xl bg-background pl-9"
+                placeholder="Nama lengkap"
+                className="w-full rounded-2xl border border-[#2A3530] bg-[#0E1311] py-3 pl-10 pr-4 text-xs text-[#F7F7F5] placeholder:text-[#8E9B94] focus:border-[#91C668] focus:outline-none"
                 autoComplete="name"
                 required
               />
             </div>
             <div className="relative">
-              <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
+              <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E9B94]" />
+              <input
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="Nomor HP (mis. 0812xxxx)"
-                className="h-11 rounded-xl bg-background pl-9"
+                className="w-full rounded-2xl border border-[#2A3530] bg-[#0E1311] py-3 pl-10 pr-4 text-xs text-[#F7F7F5] placeholder:text-[#8E9B94] focus:border-[#91C668] focus:outline-none"
                 autoComplete="tel"
                 required
               />
             </div>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E9B94]" />
+              <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password (min 6 karakter)"
-                className="h-11 rounded-xl bg-background pl-9"
+                className="w-full rounded-2xl border border-[#2A3530] bg-[#0E1311] py-3 pl-10 pr-4 text-xs text-[#F7F7F5] placeholder:text-[#8E9B94] focus:border-[#91C668] focus:outline-none"
                 autoComplete="new-password"
                 minLength={6}
                 required
               />
             </div>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E9B94]" />
+              <input
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Konfirmasi password"
-                className="h-11 rounded-xl bg-background pl-9"
+                className="w-full rounded-2xl border border-[#2A3530] bg-[#0E1311] py-3 pl-10 pr-4 text-xs text-[#F7F7F5] placeholder:text-[#8E9B94] focus:border-[#91C668] focus:outline-none"
                 autoComplete="new-password"
                 minLength={6}
                 required
               />
             </div>
 
-            {error && <p className="text-sm text-destructive">{error}</p>}
+            {error && (
+              <p className="rounded-xl bg-rose-500/15 px-3 py-2 text-xs text-rose-300">
+                {error}
+              </p>
+            )}
 
-            <Button type="submit" disabled={busy} className="w-full">
+            <button
+              type="submit"
+              disabled={busy}
+              className="w-full rounded-full bg-white py-3.5 text-sm font-extrabold text-[#0E1311] active:scale-[0.98] disabled:opacity-50"
+            >
               {busy ? "Mendaftarkan…" : "Daftar"}
-            </Button>
+            </button>
 
-            <p className="pt-1 text-center text-sm text-muted-foreground">
+            <p className="pt-2 text-center text-xs text-[#8E9B94]">
               Sudah punya akun?{" "}
               <Link
                 href={`/${tenantSlug}/login`}
-                className="font-medium text-primary hover:underline"
+                className="font-bold text-[#91C668] hover:underline"
               >
                 Masuk
               </Link>
             </p>
           </form>
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+      </div>
+    </main>
   );
 }

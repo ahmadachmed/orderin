@@ -460,8 +460,8 @@ describe("POST /api/order — ORDER-07 duplicate menuItemId aggregation", () => 
     expect(order?.items).toHaveLength(1); // one row, not two
     expect(order?.items[0].menuItemId).toBe(fx.itemAvailable);
     expect(order?.items[0].quantity).toBe(5); // 2 + 3 summed
-    // own prep 600s × 5 = 3000, buffer 0 → ETA 3000
-    expect(body.etaSeconds).toBe(3000);
+    // own prep 600s × 5 = 3000, capped at MAX_ETA_SECONDS (2700)
+    expect(body.etaSeconds).toBe(2700);
   });
 
   it("keeps distinct menuItemIds as separate OrderItems (no aggregation)", async () => {

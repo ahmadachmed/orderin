@@ -81,10 +81,12 @@ export default async function OrderStatusPage({
     customerName: order.customerName,
     customerPhone: customerSession ? null : order.customerPhone,
     items: order.items.map((oi) => ({
+      menuItemId: oi.menuItemId,
       name: oi.menuItem.name,
       quantity: oi.quantity,
       unitPrice: Number(oi.unitPrice),
       prepTimeSeconds: oi.menuItem.prepTimeSeconds,
+      options: (oi.options as { size?: "Small" | "Medium" | "Large"; sugar?: "Normal" | "Less Sugar" | "No Sugar" } | null) ?? null,
     })),
     total: order.items.reduce((acc, oi) => acc + Number(oi.unitPrice) * oi.quantity, 0),
     tenant: {
@@ -98,17 +100,17 @@ export default async function OrderStatusPage({
   };
 
   return (
-    <main className="flex min-h-screen flex-col bg-background">
-      {/* Top bar — Stitch status.html: back arrow + centered "Status Pesanan" */}
-      <header className="sticky top-0 z-50 flex h-16 w-full items-center border-b border-border bg-background px-4">
+    <main className="flex min-h-screen flex-col bg-[#0E1311] text-[#F7F7F5]">
+      {/* Top bar */}
+      <header className="sticky top-0 z-50 flex h-16 w-full items-center border-b border-[#2A3530] bg-[#0E1311]/90 px-4 backdrop-blur-md">
         <Link
-          href={`/${order.tenant.slug}`}
+          href={`/${order.tenant.slug}/order`}
           aria-label="Kembali ke menu"
-          className="-ml-2 flex h-9 w-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-accent active:scale-95"
+          className="-ml-2 flex h-9 w-9 items-center justify-center rounded-full border border-[#2A3530] bg-[#19201D] text-[#F7F7F5] transition-colors hover:bg-[#212A26] active:scale-95"
         >
           <ArrowLeft className="h-5 w-5" />
         </Link>
-        <h1 className="mr-9 flex-1 text-center text-xl font-bold tracking-tight text-foreground">
+        <h1 className="font-display mr-9 flex-1 text-center text-xl font-bold tracking-tight text-[#F7F7F5]">
           Status Pesanan
         </h1>
       </header>
